@@ -1,4 +1,12 @@
-import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  HostListener,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
@@ -14,9 +22,18 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
 
 @Component({
   selector: 'app-blogs',
-  imports: [HeroSection, SectionTitle, RouterLink, PaginatorModule, FormsModule, BlogSearchPipe, BreadcrumbModule],
+  imports: [
+    HeroSection,
+    SectionTitle,
+    RouterLink,
+    PaginatorModule,
+    FormsModule,
+    BlogSearchPipe,
+    BreadcrumbModule,
+  ],
   templateUrl: './blogs.html',
   styleUrl: './blogs.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Blogs implements OnInit {
   private readonly apiService = inject(ApiService);
@@ -29,8 +46,8 @@ export class Blogs implements OnInit {
   isLoading = signal(true);
 
   // Search & Filter
-  searchInput = signal('');    // What user types in input
-  searchQuery = signal('');    // Applied search filter
+  searchInput = signal(''); // What user types in input
+  searchQuery = signal(''); // Applied search filter
   selectedDepartment = signal('all');
   showSearchDropdown = signal(false);
 
@@ -38,15 +55,16 @@ export class Blogs implements OnInit {
   searchSuggestions = computed(() => {
     const query = this.searchInput().trim();
     if (!query || query.length < 2) return [];
-    
+
     const queryLower = query.toLowerCase();
-    
+
     return this.blogs()
-      .filter(blog => 
-        blog.title.includes(query) ||
-        blog.title.toLowerCase().includes(queryLower) ||
-        blog.small_text?.includes(query) ||
-        blog.small_text?.toLowerCase().includes(queryLower)
+      .filter(
+        (blog) =>
+          blog.title.includes(query) ||
+          blog.title.toLowerCase().includes(queryLower) ||
+          blog.small_text?.includes(query) ||
+          blog.small_text?.toLowerCase().includes(queryLower),
       )
       .slice(0, 5); // Limit to 5 blog suggestions
   });
@@ -55,14 +73,11 @@ export class Blogs implements OnInit {
   departmentSuggestions = computed(() => {
     const query = this.searchInput().trim();
     if (!query || query.length < 2) return [];
-    
+
     const queryLower = query.toLowerCase();
-    
+
     return this.departments()
-      .filter(dept => 
-        dept?.includes(query) ||
-        dept?.toLowerCase().includes(queryLower)
-      )
+      .filter((dept) => dept?.includes(query) || dept?.toLowerCase().includes(queryLower))
       .slice(0, 3); // Limit to 3 department suggestions
   });
 
@@ -77,8 +92,8 @@ export class Blogs implements OnInit {
   // Computed: Extract unique departments from blogs
   departments = computed(() => {
     const allDepartments = this.blogs()
-      .map(blog => blog.small_text)
-      .filter(dept => dept && dept.trim() !== '');
+      .map((blog) => blog.small_text)
+      .filter((dept) => dept && dept.trim() !== '');
     return [...new Set(allDepartments)];
   });
 
@@ -105,10 +120,12 @@ export class Blogs implements OnInit {
   private setSeoTags(): void {
     this.seoService.updateMetaTags({
       title: 'المدونة - مقالات وأخبار الذهب',
-      description: 'اقرأ أحدث المقالات والأخبار عن أسعار الذهب في الإمارات، نصائح الاستثمار في الذهب، تحليلات السوق، وتوقعات أسعار الذهب. مدونة متخصصة في عالم الذهب والمجوهرات.',
-      keywords: 'مقالات الذهب, أخبار الذهب, مدونة أسعار الذهب, تحليل سوق الذهب, استثمار الذهب, gold news UAE, gold blog',
+      description:
+        'اقرأ أحدث المقالات والأخبار عن أسعار الذهب في الإمارات، نصائح الاستثمار في الذهب، تحليلات السوق، وتوقعات أسعار الذهب. مدونة متخصصة في عالم الذهب والمجوهرات.',
+      keywords:
+        'مقالات الذهب, أخبار الذهب, مدونة أسعار الذهب, تحليل سوق الذهب, استثمار الذهب, gold news UAE, gold blog',
       canonicalUrl: `${this.seoService.getSiteUrl()}/blogs`,
-      ogType: 'website'
+      ogType: 'website',
     });
   }
 

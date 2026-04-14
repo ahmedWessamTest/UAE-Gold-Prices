@@ -1,10 +1,22 @@
-import { Component, computed, effect, HostListener, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  HostListener,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { BlogItem } from '../../core/models/blogs.model';
-import { DepartmentBlogsResponse, Department as DepartmentModel } from '../../core/models/department.model';
+import {
+  DepartmentBlogsResponse,
+  Department as DepartmentModel,
+} from '../../core/models/department.model';
 import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
@@ -18,6 +30,7 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
   imports: [HeroSection, SectionTitle, RouterLink, PaginatorModule, FormsModule, BreadcrumbModule],
   templateUrl: './department.html',
   styleUrl: './department.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Department {
   private readonly apiService = inject(ApiService);
@@ -37,23 +50,24 @@ export class Department {
   homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
 
   // Search
-  searchInput = signal('');    // What user types in input
-  searchQuery = signal('');    // Applied search filter
+  searchInput = signal(''); // What user types in input
+  searchQuery = signal(''); // Applied search filter
   showSearchDropdown = signal(false);
 
   // Computed: Search suggestions based on input
   searchSuggestions = computed(() => {
     const query = this.searchInput().trim();
     if (!query || query.length < 2) return [];
-    
+
     const queryLower = query.toLowerCase();
-    
+
     return this.blogs()
-      .filter(blog => 
-        blog.title.includes(query) ||
-        blog.title.toLowerCase().includes(queryLower) ||
-        blog.small_text?.includes(query) ||
-        blog.small_text?.toLowerCase().includes(queryLower)
+      .filter(
+        (blog) =>
+          blog.title.includes(query) ||
+          blog.title.toLowerCase().includes(queryLower) ||
+          blog.small_text?.includes(query) ||
+          blog.small_text?.toLowerCase().includes(queryLower),
       )
       .slice(0, 6); // Limit to 6 suggestions
   });
@@ -120,7 +134,7 @@ export class Department {
   onPageChange(event: PaginatorState): void {
     const slugValue = this.slug();
     if (!slugValue) return;
-    
+
     const page = Math.floor((event.first ?? 0) / (event.rows ?? this.perPage())) + 1;
     this.first.set(event.first ?? 0);
     this.loadDepartmentBlogs(slugValue, page, this.searchQuery());
@@ -129,7 +143,7 @@ export class Department {
   onSearch(): void {
     const slugValue = this.slug();
     if (!slugValue) return;
-    
+
     this.searchQuery.set(this.searchInput());
     this.showSearchDropdown.set(false);
     this.first.set(0);
@@ -155,8 +169,9 @@ export class Department {
   private setSeoTags(department: DepartmentModel): void {
     // Use API meta values if available, otherwise generate defaults
     const title = department.meta_title ?? department.name;
-    const description = department.meta_description
-      ?? `تصفح جميع مقالات ${department.name} على موقع أسعار الذهب في الإمارات. اقرأ أحدث الأخبار والتحليلات المتعلقة بـ ${department.name}.`;
+    const description =
+      department.meta_description ??
+      `تصفح جميع مقالات ${department.name} على موقع أسعار الذهب في الإمارات. اقرأ أحدث الأخبار والتحليلات المتعلقة بـ ${department.name}.`;
 
     this.seoService.updateMetaTags({
       title: title,
@@ -164,7 +179,7 @@ export class Department {
       keywords: `${department.name}, مقالات ${department.name}, أخبار الذهب, تحليلات الذهب`,
       canonicalUrl: `${this.seoService.getSiteUrl()}/department/${department.slug}`,
       ogType: 'website',
-      ogImage: department.banner_image
+      ogImage: department.banner_image,
     });
 
     // Breadcrumb Schema
@@ -172,26 +187,24 @@ export class Department {
     this.seoService.setJsonLd({
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
-      'itemListElement': [
+      itemListElement: [
         {
           '@type': 'ListItem',
-          'position': 1,
-          'name': 'الرئيسية',
-          'item': siteUrl
+          position: 1,
+          name: 'الرئيسية',
+          item: siteUrl,
         },
         {
           '@type': 'ListItem',
-          'position': 2,
-          'name': department.name,
-          'item': `${siteUrl}/department/${department.slug}`
-        }
-      ]
+          position: 2,
+          name: department.name,
+          item: `${siteUrl}/department/${department.slug}`,
+        },
+      ],
     });
   }
 
   private updateBreadcrumbs(department: DepartmentModel): void {
-    this.breadcrumbItems.set([
-      { label: department.name }
-    ]);
+    this.breadcrumbItems.set([{ label: department.name }]);
   }
 }

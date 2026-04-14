@@ -1,4 +1,11 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { AboutResponse } from '../../core/models/about.model';
 import { ApiService } from '../../core/services/api-service';
@@ -13,6 +20,7 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
   imports: [HeroSection, SectionTitle, BreadcrumbModule],
   templateUrl: './about.html',
   styleUrl: './about.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class About implements OnInit {
   private readonly apiService = inject(ApiService);
@@ -52,10 +60,11 @@ export class About implements OnInit {
 
     this.seoService.updateMetaTags({
       title: 'من نحن - أسعار الذهب في الإمارات',
-      description: 'تعرف على موقع أسعار الذهب في الإمارات - مصدرك الموثوق لمتابعة أسعار الذهب اليومية في دبي وأبوظبي. رؤيتنا ورسالتنا في تقديم أفضل خدمة لمتابعي الاقتصاد الإماراتي.',
+      description:
+        'تعرف على موقع أسعار الذهب في الإمارات - مصدرك الموثوق لمتابعة أسعار الذهب اليومية في دبي وأبوظبي. رؤيتنا ورسالتنا في تقديم أفضل خدمة لمتابعي الاقتصاد الإماراتي.',
       keywords: 'من نحن, عن الموقع, أسعار الذهب الإمارات, موقع الذهب, about UAE gold prices',
       canonicalUrl: pageUrl,
-      ogType: 'website'
+      ogType: 'website',
     });
 
     // Breadcrumb Schema
@@ -64,22 +73,22 @@ export class About implements OnInit {
       '@graph': [
         {
           '@type': 'BreadcrumbList',
-          'itemListElement': [
+          itemListElement: [
             {
               '@type': 'ListItem',
-              'position': 1,
-              'name': 'الرئيسية',
-              'item': siteUrl
+              position: 1,
+              name: 'الرئيسية',
+              item: siteUrl,
             },
             {
               '@type': 'ListItem',
-              'position': 2,
-              'name': 'من نحن',
-              'item': pageUrl
-            }
-          ]
-        }
-      ]
+              position: 2,
+              name: 'من نحن',
+              item: pageUrl,
+            },
+          ],
+        },
+      ],
     });
   }
 
@@ -89,7 +98,7 @@ export class About implements OnInit {
         if (response) {
           this.aboutData.set(response);
         }
-      }
+      },
     });
   }
 }

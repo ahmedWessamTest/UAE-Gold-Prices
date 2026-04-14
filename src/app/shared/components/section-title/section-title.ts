@@ -1,12 +1,13 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, Input } from '@angular/core';
 
 @Component({
   selector: 'app-section-title',
   imports: [],
   templateUrl: './section-title.html',
   styleUrl: './section-title.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SectionTitle {
-  @Input() title: string = '';
-  @Input() customClass: string = '';
+  title = input<string>('');
+  customClass = input<string>('');
 }

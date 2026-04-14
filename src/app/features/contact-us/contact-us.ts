@@ -1,5 +1,20 @@
-import { Component, HostListener, inject, OnInit, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { Router, RouterOutlet } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -28,6 +43,7 @@ import { SectionTitle } from '../../shared/components/section-title/section-titl
   ],
   templateUrl: './contact-us.html',
   styleUrl: './contact-us.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContactUs implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -57,40 +73,48 @@ export class ContactUs implements OnInit {
       if (!control.value || control.value.toString().trim() === '') {
         return null;
       }
-      
+
       const value = control.value.toString().trim();
       const validation = country.phoneValidation;
       const errors: ValidationErrors = {};
-      
+
       if (value.length < validation.minLength) {
         errors['phoneMinLength'] = {
           requiredLength: validation.minLength,
           actualLength: value.length,
-          country: country.nameAr
+          country: country.nameAr,
         };
       }
-      
+
       if (value.length > validation.maxLength) {
         errors['phoneMaxLength'] = {
           requiredLength: validation.maxLength,
           actualLength: value.length,
-          country: country.nameAr
+          country: country.nameAr,
         };
       }
-      
+
       if (validation.pattern && !validation.pattern.test(value)) {
         errors['phonePattern'] = {
-          country: country.nameAr
+          country: country.nameAr,
         };
       }
-      
+
       return Object.keys(errors).length > 0 ? errors : null;
     };
   }
 
   // Contact form
   contactForm: FormGroup = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(20), Validators.pattern(this.namePattern)]],
+    name: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(20),
+        Validators.pattern(this.namePattern),
+      ],
+    ],
     email: ['', [Validators.required, Validators.email]],
     countryCode: [COUNTRIES[0]], // Store selected country object
     phone: ['', [Validators.required, this.phoneValidator(COUNTRIES[0])]],
@@ -116,10 +140,13 @@ export class ContactUs implements OnInit {
 
     this.seoService.updateMetaTags({
       title: banner.meta_title ?? 'تواصل معنا - استفسارات أسعار الذهب',
-      description: banner.meta_description ?? 'تواصل معنا للاستفسارات والاقتراحات حول أسعار الذهب في الإمارات. نحن هنا لمساعدتك والإجابة على جميع أسئلتك المتعلقة بالذهب والعملات.',
-      keywords: 'اتصل بنا, تواصل معنا, contact us, استفسارات الذهب, خدمة العملاء, Dubai gold support',
+      description:
+        banner.meta_description ??
+        'تواصل معنا للاستفسارات والاقتراحات حول أسعار الذهب في الإمارات. نحن هنا لمساعدتك والإجابة على جميع أسئلتك المتعلقة بالذهب والعملات.',
+      keywords:
+        'اتصل بنا, تواصل معنا, contact us, استفسارات الذهب, خدمة العملاء, Dubai gold support',
       canonicalUrl: pageUrl,
-      ogType: 'website'
+      ogType: 'website',
     });
 
     // Breadcrumb Schema
@@ -128,22 +155,22 @@ export class ContactUs implements OnInit {
       '@graph': [
         {
           '@type': 'BreadcrumbList',
-          'itemListElement': [
+          itemListElement: [
             {
               '@type': 'ListItem',
-              'position': 1,
-              'name': 'الرئيسية',
-              'item': siteUrl
+              position: 1,
+              name: 'الرئيسية',
+              item: siteUrl,
             },
             {
               '@type': 'ListItem',
-              'position': 2,
-              'name': 'اتصل بنا',
-              'item': pageUrl
-            }
-          ]
-        }
-      ]
+              position: 2,
+              name: 'اتصل بنا',
+              item: pageUrl,
+            },
+          ],
+        },
+      ],
     });
   }
 
@@ -165,7 +192,7 @@ export class ContactUs implements OnInit {
           meta_title: 'اتصل بنا',
           meta_description: 'تواصل معنا للاستفسارات والاقتراحات',
           page_schema: null,
-          page_name: 'contact'
+          page_name: 'contact',
         });
       },
     });
@@ -212,7 +239,7 @@ export class ContactUs implements OnInit {
         const defaultCountry = COUNTRIES[0];
         this.selectedCountry.set(defaultCountry);
         this.contactForm.reset({ countryCode: defaultCountry });
-        
+
         // Reset phone validation to default country
         const phoneControl = this.contactForm.get('phone');
         if (phoneControl) {
@@ -220,7 +247,7 @@ export class ContactUs implements OnInit {
           phoneControl.setValidators([Validators.required, this.phoneValidator(defaultCountry)]);
           phoneControl.updateValueAndValidity();
         }
-        
+
         // Navigate to success page
         this.router.navigate(['/contact-us/done']);
       },
@@ -236,18 +263,18 @@ export class ContactUs implements OnInit {
     const input = event.target as HTMLInputElement;
     const country = this.selectedCountry();
     const maxLength = country.phoneValidation.maxLength;
-    
+
     let filteredValue = input.value.replace(/[^0-9]/g, '');
-    
+
     // Limit to max length for selected country
     if (filteredValue.length > maxLength) {
       filteredValue = filteredValue.substring(0, maxLength);
     }
-    
+
     if (input.value !== filteredValue) {
       input.value = filteredValue;
     }
-    
+
     // Update form value and trigger validation
     const phoneControl = this.contactForm.get('phone');
     if (phoneControl) {
@@ -258,14 +285,14 @@ export class ContactUs implements OnInit {
 
   // Toggle country dropdown
   toggleCountryDropdown(): void {
-    this.showCountryDropdown.update(v => !v);
+    this.showCountryDropdown.update((v) => !v);
   }
 
   // Select a country from the dropdown
   selectCountry(country: Country): void {
     this.selectedCountry.set(country);
     this.contactForm.get('countryCode')?.setValue(country);
-    
+
     // Update phone validation based on selected country
     const phoneControl = this.contactForm.get('phone');
     if (phoneControl) {
@@ -276,7 +303,7 @@ export class ContactUs implements OnInit {
       // Re-validate
       phoneControl.updateValueAndValidity();
     }
-    
+
     this.showCountryDropdown.set(false);
   }
 
@@ -292,7 +319,10 @@ export class ContactUs implements OnInit {
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
     const target = event.target as HTMLElement;
-    if (!target.closest('.country-selector-wrapper') && !target.closest('.country-dropdown-panel')) {
+    if (
+      !target.closest('.country-selector-wrapper') &&
+      !target.closest('.country-dropdown-panel')
+    ) {
       this.showCountryDropdown.set(false);
     }
   }
@@ -329,16 +359,16 @@ export class ContactUs implements OnInit {
     if (!control?.errors || !control?.touched) {
       return '';
     }
-    
+
     const country = this.selectedCountry();
     const validation = country.phoneValidation;
     const errors = control.errors;
-    
+
     // Required error
     if (errors['required']) {
       return `يرجى إدخال رقم الهاتف`;
     }
-    
+
     // Custom min length error with country info
     if (errors['phoneMinLength']) {
       const errorData = errors['phoneMinLength'];
@@ -347,23 +377,23 @@ export class ContactUs implements OnInit {
       }
       return `رقم الهاتف ${country.nameAr} يجب أن يكون ${validation.minLength} أرقام على الأقل (${errorData.actualLength}/${validation.minLength})`;
     }
-    
+
     // Custom max length error with country info
     if (errors['phoneMaxLength']) {
       const errorData = errors['phoneMaxLength'];
       return `رقم الهاتف ${country.nameAr} يجب ألا يتجاوز ${validation.maxLength} رقماً (${errorData.actualLength}/${validation.maxLength})`;
     }
-    
+
     // Pattern error
     if (errors['phonePattern']) {
       return `رقم الهاتف ${country.nameAr} غير صحيح. يرجى التحقق من التنسيق`;
     }
-    
+
     // Fallback for other errors
     if (validation.minLength === validation.maxLength) {
       return `رقم الهاتف ${country.nameAr} يجب أن يكون ${validation.minLength} أرقام `;
     }
-    
+
     return `يرجى إدخال رقم هاتف ${country.nameAr} صحيح (${validation.minLength}-${validation.maxLength} رقم)`;
   }
 

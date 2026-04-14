@@ -1,11 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-contact-success',
-  imports: [],
   templateUrl: './contact-success.html',
   styleUrl: './contact-success.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContactSuccess {
   private router = inject(Router);

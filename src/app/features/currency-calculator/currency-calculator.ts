@@ -1,5 +1,12 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Component, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnInit,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Select } from 'primeng/select';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
@@ -43,6 +50,7 @@ interface RateLimitError {
   imports: [HeroSection, FormsModule, Select, BreadcrumbModule],
   templateUrl: './currency-calculator.html',
   styleUrl: './currency-calculator.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CurrencyCalculator implements OnInit {
   private readonly seoService = inject(SeoService);
@@ -57,8 +65,8 @@ export class CurrencyCalculator implements OnInit {
   currencies = signal<Currency[]>([]);
 
   // Form values
-  fromCurrency: Currency | null = null;
-  toCurrency: Currency | null = null;
+  fromCurrency = signal<Currency | null>(null);
+  toCurrency = signal<Currency | null>(null);
   amount: number | null = null;
 
   // Result signals
@@ -150,10 +158,12 @@ export class CurrencyCalculator implements OnInit {
   private setSeoTags(): void {
     this.seoService.updateMetaTags({
       title: 'محول العملات',
-      description: 'حول العملات بأسعار صرف محدثة يومياً. محول عملات دقيق يدعم الدرهم الإماراتي والدولار واليورو والريال والعملات العالمية الأخرى.',
-      keywords: 'محول العملات, تحويل العملات, سعر الصرف, currency converter UAE, AED to USD, سعر الدولار, سعر الدرهم',
+      description:
+        'حول العملات بأسعار صرف محدثة يومياً. محول عملات دقيق يدعم الدرهم الإماراتي والدولار واليورو والريال والعملات العالمية الأخرى.',
+      keywords:
+        'محول العملات, تحويل العملات, سعر الصرف, currency converter UAE, AED to USD, سعر الدولار, سعر الدرهم',
       canonicalUrl: `${this.seoService.getSiteUrl()}/currency-calculator`,
-      ogType: 'website'
+      ogType: 'website',
     });
   }
 
@@ -161,22 +171,24 @@ export class CurrencyCalculator implements OnInit {
     this.apiService.get<CurrencyApiResponse>(API_END_POINTS.CURRENCY_COUNTRY_LIST).subscribe({
       next: (response) => {
         if (response?.success && response.currencies) {
-          const currenciesArray: Currency[] = Object.entries(response.currencies).map(([code, name]) => ({
-            code,
-            name,
-            flag: this.currencyFlagMap[code] ?? '',
-          }));
+          const currenciesArray: Currency[] = Object.entries(response.currencies).map(
+            ([code, name]) => ({
+              code,
+              name,
+              flag: this.currencyFlagMap[code] ?? '',
+            }),
+          );
           this.currencies.set(currenciesArray);
 
           // Set default currencies (AED as from, USD as to)
           const aedCurrency = currenciesArray.find((c) => c.code === 'AED');
           const usdCurrency = currenciesArray.find((c) => c.code === 'USD');
-          
-          if (aedCurrency && !this.fromCurrency) {
-            this.fromCurrency = aedCurrency;
+
+          if (aedCurrency && !this.fromCurrency()) {
+            this.fromCurrency.set(aedCurrency);
           }
-          if (usdCurrency && !this.toCurrency) {
-            this.toCurrency = usdCurrency;
+          if (usdCurrency && !this.toCurrency()) {
+            this.toCurrency.set(usdCurrency);
           }
         }
         this.isLoadingCurrencies.set(false);
@@ -188,26 +200,28 @@ export class CurrencyCalculator implements OnInit {
   }
 
   swapCurrencies(): void {
-    const temp = this.fromCurrency;
-    this.fromCurrency = this.toCurrency;
-    this.toCurrency = temp;
+    const temp = this.fromCurrency();
+    this.fromCurrency.set(this.toCurrency());
+    this.toCurrency.set(temp);
   }
 
   // Validation methods
   isAmountInvalid(): boolean {
-    return (this.isSubmitted() || this.amountTouched()) && (!this.amount || this.amount <= 0);
+    return (
+      (this.isSubmitted() || this.amountTouched()) && (!this.amount || (this.amount ?? 0) <= 0)
+    );
   }
 
   isFromCurrencyInvalid(): boolean {
-    return (this.isSubmitted() || this.fromCurrencyTouched()) && !this.fromCurrency;
+    return (this.isSubmitted() || this.fromCurrencyTouched()) && !this.fromCurrency();
   }
 
   isToCurrencyInvalid(): boolean {
-    return (this.isSubmitted() || this.toCurrencyTouched()) && !this.toCurrency;
+    return (this.isSubmitted() || this.toCurrencyTouched()) && !this.toCurrency();
   }
 
   isFormValid(): boolean {
-    return !!this.amount && this.amount > 0 && !!this.fromCurrency && !!this.toCurrency;
+    return !!this.amount && (this.amount ?? 0) > 0 && !!this.fromCurrency() && !!this.toCurrency();
   }
 
   onAmountBlur(): void {
@@ -227,7 +241,7 @@ export class CurrencyCalculator implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       const savedData = localStorage.getItem(CURRENCY_CALC_STORAGE_KEY);
       if (!savedData) return true;
-      
+
       try {
         const parsed = JSON.parse(savedData);
         if (parsed.timestamp) {
@@ -248,17 +262,17 @@ export class CurrencyCalculator implements OnInit {
         this.remainingTime.set(null);
         return;
       }
-      
+
       try {
         const parsed = JSON.parse(savedData);
         if (parsed.timestamp) {
           const hoursDiff = (Date.now() - parsed.timestamp) / (1000 * 60 * 60);
-          
+
           if (hoursDiff < this.COOLDOWN_HOURS) {
             const remaining = this.COOLDOWN_HOURS - hoursDiff;
             this.remainingTime.set({
               hours: Math.floor(remaining),
-              minutes: Math.floor((remaining % 1) * 60)
+              minutes: Math.floor((remaining % 1) * 60),
             });
           } else {
             this.remainingTime.set(null);
@@ -284,8 +298,8 @@ export class CurrencyCalculator implements OnInit {
     this.isConverting.set(true);
 
     const queryParams = new URLSearchParams({
-      from: this.fromCurrency!.code,
-      to: this.toCurrency!.code,
+      from: this.fromCurrency()!.code,
+      to: this.toCurrency()!.code,
       amount: this.amount!.toString(),
     });
 
@@ -308,11 +322,13 @@ export class CurrencyCalculator implements OnInit {
         this.isConverting.set(false);
         if (error.status === 429 && error.error) {
           const rateLimitData = error.error as RateLimitError;
-          const { hours, minutes } = this.convertSecondsToHoursMinutes(rateLimitData.retry_after_seconds);
+          const { hours, minutes } = this.convertSecondsToHoursMinutes(
+            rateLimitData.retry_after_seconds,
+          );
           this.rateLimitError.set({
             message: rateLimitData.message,
             hours,
-            minutes
+            minutes,
           });
         }
       },
@@ -351,16 +367,16 @@ export class CurrencyCalculator implements OnInit {
             this.amount = parsed.amount;
             // Restore currency selection
             if (parsed.fromCode && parsed.toCode) {
-              this.fromCurrency = { 
-                code: parsed.fromCode, 
-                name: parsed.fromName ?? '', 
-                flag: this.currencyFlagMap[parsed.fromCode] ?? '' 
-              };
-              this.toCurrency = { 
-                code: parsed.toCode, 
-                name: parsed.toName ?? '', 
-                flag: this.currencyFlagMap[parsed.toCode] ?? '' 
-              };
+              this.fromCurrency.set({
+                code: parsed.fromCode,
+                name: parsed.fromName ?? '',
+                flag: this.currencyFlagMap[parsed.fromCode] ?? '',
+              });
+              this.toCurrency.set({
+                code: parsed.toCode,
+                name: parsed.toName ?? '',
+                flag: this.currencyFlagMap[parsed.toCode] ?? '',
+              });
             }
             // Update remaining time for cooldown
             this.updateRemainingTime();
@@ -373,15 +389,15 @@ export class CurrencyCalculator implements OnInit {
   }
 
   private saveResultToStorage(result: number, rate: number): void {
-    if (isPlatformBrowser(this.platformId) && this.fromCurrency && this.toCurrency) {
+    if (isPlatformBrowser(this.platformId) && this.fromCurrency() && this.toCurrency()) {
       const dataToSave = {
         result,
         rate,
         amount: this.amount,
-        fromCode: this.fromCurrency.code,
-        fromName: this.fromCurrency.name,
-        toCode: this.toCurrency.code,
-        toName: this.toCurrency.name,
+        fromCode: this.fromCurrency()?.code,
+        fromName: this.fromCurrency()?.name,
+        toCode: this.toCurrency()?.code,
+        toName: this.toCurrency()?.name,
         timestamp: Date.now(),
       };
       localStorage.setItem(CURRENCY_CALC_STORAGE_KEY, JSON.stringify(dataToSave));
