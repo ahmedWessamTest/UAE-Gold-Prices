@@ -29,6 +29,41 @@ h1, h2, h3, h4, h5, h6{
     border-radius: 6px;
 }
 
-::-webkit-scrollbar-thumb:hover {
+::ng-deep .p-breadcrumb-thumb:hover {
     background: #940000;
+}
+
+/* Global PrimeNG Breadcrumb - Hero Style */
+.hero-breadcrumb .p-breadcrumb {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.hero-breadcrumb .p-breadcrumb-list .p-breadcrumb-separator {
+  transform: rotate(180deg) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 0.8rem !important;
+}
+
+.hero-breadcrumb .p-breadcrumb-item-label {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-family: 'Tajawal', sans-serif !important;
+  font-size: 0.95rem !important;
+}
+
+.hero-breadcrumb .p-breadcrumb .p-menuitem-link:hover .p-breadcrumb-item-label {
+  color: #D0A51A !important;
+}
+
+.hero-breadcrumb .p-breadcrumb-item-icon {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 1rem !important;
+}
+
+.hero-breadcrumb .p-breadcrumb-list li:last-child .p-menuitem-link {
+  color: #D0A51A !important;
+  font-weight: 600 !important;
+  pointer-events: none !important;
+  cursor: default !important;
 }

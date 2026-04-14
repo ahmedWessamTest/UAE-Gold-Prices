@@ -4,7 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { Select } from 'primeng/select';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { ApiService } from '../../core/services/api-service';
+import { SeoService } from '../../core/services/seo.service';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
+import { MenuItem } from 'primeng/api';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { HomeBlogs } from '../home/home-blogs/home-blogs';
+import { LatestBlog } from '../../core/models/home.model';
+import { BlogsResponse } from '../../core/models/blogs.model';
 
 const GOLD_CALC_STORAGE_KEY = 'gold_calculator_result';
 
@@ -46,13 +52,14 @@ interface RateLimitError {
 
 @Component({
   selector: 'app-gold-calculator',
-  imports: [HeroSection, FormsModule, Select],
+  imports: [HeroSection, FormsModule, Select, HomeBlogs, BreadcrumbModule],
   templateUrl: './gold-calculator.html',
   styleUrl: './gold-calculator.css',
 })
 export class GoldCalculator implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly seoService = inject(SeoService);
 
   // Loading states
   isLoadingCurrencies = signal(true);
@@ -61,12 +68,13 @@ export class GoldCalculator implements OnInit {
   // API Data Signals
   currencies = signal<Currency[]>([]);
   karats = signal<Karat[]>([]);
+  latestBlogs = signal<LatestBlog[]>([]);
 
   // Form values
   selectedCurrency: Currency | null = null;
   selectedKarat: Karat | null = null;
   weight: number | null = null;
-  
+
   // Result signals
   result = signal<number | null>(null);
   pricePerGram = signal<number | null>(null);
@@ -143,22 +151,114 @@ export class GoldCalculator implements OnInit {
   ngOnInit(): void {
     this.fetchCurrencyList();
     this.fetchGoldList();
+    this.fetchLatestBlogs();
     this.loadSavedResult();
+    this.setSeoTags();
+    this.updateBreadcrumbs();
   }
 
+  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
+  breadcrumbItems = signal<MenuItem[]>([]);
+
+  private updateBreadcrumbs(): void {
+    this.breadcrumbItems.set([{ label: 'حاسبة الذهب' }]);
+  }
+  private setSeoTags(): void {
+    const title = 'حاسبة الذهب في الإمارات - حساب سعر الذهب اليوم | UAE Gold Prices';
+    const description = 'احسب سعر الذهب اليوم في دبي وأبوظبي بدقة. حاسبة متقدمة لجميع العيارات (24، 22، 21، 18) بالدرهم الإماراتي والدولار. تحديثات لحظية لأسعار سوق الذهب.';
+    const siteUrl = this.seoService.getSiteUrl();
+    const pageUrl = `${siteUrl}/gold-calculator`;
+
+    this.seoService.updateMetaTags({
+      title: title,
+      description: description,
+      keywords: 'حاسبة الذهب, حساب سعر الذهب, سعر الذهب دبي, gold calculator UAE, Dubai gold price, عيار 24, عيار 21, أسعار الذهب اليوم',
+      canonicalUrl: pageUrl,
+      ogType: 'website',
+    });
+
+    // WebApplication, Breadcrumb & FAQ Schema
+    this.seoService.setJsonLd({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebApplication',
+          'name': 'حاسبة الذهب في الإمارات',
+          'url': pageUrl,
+          'description': description,
+          'applicationCategory': 'FinanceApplication',
+          'operatingSystem': 'All',
+          'offers': {
+            '@type': 'Offer',
+            'price': '0',
+            'priceCurrency': 'AED'
+          }
+        },
+        {
+          '@type': 'BreadcrumbList',
+          'itemListElement': [
+            {
+              '@type': 'ListItem',
+              'position': 1,
+              'name': 'الرئيسية',
+              'item': siteUrl
+            },
+            {
+              '@type': 'ListItem',
+              'position': 2,
+              'name': 'حاسبة الذهب',
+              'item': pageUrl
+            }
+          ]
+        },
+        {
+          '@type': 'FAQPage',
+          'mainEntity': [
+            {
+              '@type': 'Question',
+              'name': 'كيف يتم حساب سعر الذهب في الإمارات؟',
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': 'يتم حساب سعر الذهب في الإمارات بناءً على سعر أونصة الذهب العالمي، مقسوماً على وزن الأونصة (31.103 جرام)، مضروباً في نسبة نقاء العيار، مع إضافة سعر صرف الدرهم الإماراتي مقابل الدولار.'
+              }
+            },
+            {
+              '@type': 'Question',
+              'name': 'ما هي عيارات الذهب المتوفرة في دبي؟',
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': 'الأكثر شيوعاً هي عيار 24 (ذهب خالص)، عيار 22، عيار 21 (الأكثر طلباً للمجوهرات)، وعيار 18.'
+              }
+            },
+            {
+              '@type': 'Question',
+              'name': 'هل تشمل حاسبة الذهب ضريبة القيمة المضافة؟',
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': 'الحاسبة توفر سعر الذهب الخام (Spot Price). ضع في اعتبارك أن المجوهرات والمشغولات تخضع لضريبة قيمة مضافة بنسبة 5% في الإمارات، بالإضافة إلى رسوم المصنعية.'
+              }
+            }
+          ]
+        }
+      ]
+    });
+  }
   private fetchCurrencyList(): void {
     this.apiService.get<CurrencyApiResponse>(API_END_POINTS.CURRENCY_COUNTRY_LIST).subscribe({
       next: (response) => {
         if (response?.success && response.currencies) {
-          const currenciesArray: Currency[] = Object.entries(response.currencies).map(([code, name]) => ({
-            code,
-            name,
-            flag: this.currencyFlagMap[code] ?? '',
-          }));
+          const currenciesArray: Currency[] = Object.entries(response.currencies).map(
+            ([code, name]) => ({
+              code,
+              name,
+              flag: this.currencyFlagMap[code] ?? '',
+            }),
+          );
           this.currencies.set(currenciesArray);
 
           // Set default currency (AED or first available)
-          const defaultCurrency = currenciesArray.find((c) => c.code === 'AED') ?? currenciesArray[0];
+          const defaultCurrency =
+            currenciesArray.find((c) => c.code === 'AED') ?? currenciesArray[0];
           if (defaultCurrency && !this.selectedCurrency) {
             this.selectedCurrency = defaultCurrency;
           }
@@ -225,7 +325,7 @@ export class GoldCalculator implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       const savedData = localStorage.getItem(GOLD_CALC_STORAGE_KEY);
       if (!savedData) return true;
-      
+
       try {
         const parsed = JSON.parse(savedData);
         if (parsed.timestamp) {
@@ -246,17 +346,17 @@ export class GoldCalculator implements OnInit {
         this.remainingTime.set(null);
         return;
       }
-      
+
       try {
         const parsed = JSON.parse(savedData);
         if (parsed.timestamp) {
           const hoursDiff = (Date.now() - parsed.timestamp) / (1000 * 60 * 60);
-          
+
           if (hoursDiff < this.COOLDOWN_HOURS) {
             const remaining = this.COOLDOWN_HOURS - hoursDiff;
             this.remainingTime.set({
               hours: Math.floor(remaining),
-              minutes: Math.floor((remaining % 1) * 60)
+              minutes: Math.floor((remaining % 1) * 60),
             });
           } else {
             this.remainingTime.set(null);
@@ -308,11 +408,13 @@ export class GoldCalculator implements OnInit {
         this.isCalculating.set(false);
         if (error.status === 429 && error.error) {
           const rateLimitData = error.error as RateLimitError;
-          const { hours, minutes } = this.convertSecondsToHoursMinutes(rateLimitData.retry_after_seconds);
+          const { hours, minutes } = this.convertSecondsToHoursMinutes(
+            rateLimitData.retry_after_seconds,
+          );
           this.rateLimitError.set({
             message: rateLimitData.message,
             hours,
-            minutes
+            minutes,
           });
         }
       },
@@ -348,18 +450,18 @@ export class GoldCalculator implements OnInit {
             this.pricePerGram.set(parsed.pricePerGram ?? null);
             this.showResult.set(true);
             // Restore currency selection
-            this.selectedCurrency = { 
-              code: parsed.currencyCode, 
-              name: parsed.currencyName ?? '', 
-              flag: this.currencyFlagMap[parsed.currencyCode] ?? '' 
+            this.selectedCurrency = {
+              code: parsed.currencyCode,
+              name: parsed.currencyName ?? '',
+              flag: this.currencyFlagMap[parsed.currencyCode] ?? '',
             };
             // Restore weight
             this.weight = parsed.weight ?? null;
             // Restore karat selection
             if (parsed.karatValue) {
-              this.selectedKarat = { 
-                name: `${parsed.karatValue} `, 
-                value: parsed.karatValue 
+              this.selectedKarat = {
+                name: `${parsed.karatValue} `,
+                value: parsed.karatValue,
               };
             }
             // Update remaining time for cooldown
@@ -405,5 +507,15 @@ export class GoldCalculator implements OnInit {
 
   dismissRateLimitError(): void {
     this.rateLimitError.set(null);
+  }
+
+  private fetchLatestBlogs(): void {
+    this.apiService.get<BlogsResponse>(API_END_POINTS.BLOGS + '?per_page=3').subscribe({
+      next: (response) => {
+        if (response?.blogs?.data) {
+          this.latestBlogs.set(response.blogs.data);
+        }
+      }
+    });
   }
 }

@@ -2,6 +2,10 @@
     [title]="' تقدير فوري لقيمة المعادن وفق أسعار السوق '"
     [subtitle]=" 'احسب قيمة المعادن بسهولة ودقة من خلال حاسبة تعتمد على الأسعار المباشرة وتحديثات السوق المستمرة.'"
     [backgroundImage]="'/images/hero/calc.webp'">
+    <!-- Breadcrumb Navigation on Hero -->
+    <div breadcrumb class="hero-breadcrumb" dir="rtl">
+        <p-breadcrumb [model]="breadcrumbItems()" [home]="homeItem"></p-breadcrumb>
+    </div>
 </app-hero-section>
 <!-- What is Gold Calculator Section -->
 <section class="what-is-calculator py-16 md:py-24 bg-white">
@@ -346,6 +350,15 @@
                 <div class="h-4 bg-gray-300 rounded w-32 mx-auto"></div>
             </div>
         </div>
+    </div>
+</section>
+}
+
+<!-- Related Articles Section - Internal Linking Booster -->
+@if (latestBlogs().length > 0) {
+<section class="pb-16 md:pb-24">
+    <div class="container mx-auto px-5 lg:px-20">
+        <app-home-blogs [blogs]="latestBlogs()"></app-home-blogs>
     </div>
 </section>
 }

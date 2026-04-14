@@ -1,6 +1,11 @@
-<app-hero-section [title]="heroTitle()"
+<app-hero-section
+  [title]="heroTitle()"
   [subtitle]="heroSubtitle()"
   [backgroundImage]="heroImage()">
+  <!-- Breadcrumb Navigation on Hero -->
+  <div breadcrumb class="hero-breadcrumb" dir="rtl">
+    <p-breadcrumb [model]="breadcrumbItems()" [home]="homeItem"></p-breadcrumb>
+  </div>
 </app-hero-section>
 
 <!-- قصتنا Section -->

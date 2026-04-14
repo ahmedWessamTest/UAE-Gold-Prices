@@ -15,29 +15,31 @@ import { RouterLink } from '@angular/router';
 })
 export class HomeAbout implements OnInit {
   private readonly apiService = inject(ApiService);
-  
+
   aboutData = input<AboutHome | null>(null);
-  
+
   // Contact info signal
   contactInfo = signal<ContactInfo | null>(null);
-  
+
   // Computed signal that returns the first non-null URL as fallback
   fallbackUrl = computed(() => {
     const info = this.contactInfo();
     if (!info) return '#';
-    
-    return info.facebook_url 
-      ?? info.instagram_url 
-      ?? info.twitter_url 
-      ?? info.tiktok_url 
-      ?? info.linkedin_url 
-      ?? info.youtube_url 
-      ?? info.whatsapp_number 
-      ?? info.telegram_url 
-      ?? info.snapchat_url 
-      ?? '#';
+
+    return (
+      info.facebook_url ??
+      info.instagram_url ??
+      info.twitter_url ??
+      info.tiktok_url ??
+      info.linkedin_url ??
+      info.youtube_url ??
+      info.whatsapp_number ??
+      info.telegram_url ??
+      info.snapchat_url ??
+      '#'
+    );
   });
-  
+
   // Social media URLs with fallback
   facebookUrl = computed(() => this.contactInfo()?.facebook_url ?? this.fallbackUrl());
   instagramUrl = computed(() => this.contactInfo()?.instagram_url ?? this.fallbackUrl());
@@ -54,7 +56,7 @@ export class HomeAbout implements OnInit {
         if (response) {
           this.contactInfo.set(response);
         }
-      }
+      },
     });
   }
 }

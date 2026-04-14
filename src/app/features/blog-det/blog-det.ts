@@ -13,13 +13,12 @@ import {
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
-import {
-  BlogDetail,
-  BlogDetailsResponse,
-  RelatedBlog,
-} from '../../core/models/blog-details.model';
+import { BlogDetail, BlogDetailsResponse, RelatedBlog } from '../../core/models/blog-details.model';
 import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { MenuItem } from 'primeng/api';
+import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { SafeHtmlPipe } from '../../shared/pipes/safe-html.pipe';
 
 interface Section {
@@ -33,7 +32,7 @@ interface Section {
 @Component({
   selector: 'app-blog-det',
   standalone: true,
-  imports: [CommonModule, SafeHtmlPipe, RouterLink],
+  imports: [CommonModule, SafeHtmlPipe, RouterLink, BreadcrumbModule, HeroSection],
   templateUrl: './blog-det.html',
   styleUrl: './blog-det.css',
   encapsulation: ViewEncapsulation.None,
@@ -55,6 +54,10 @@ export class BlogDet {
   blog = signal<BlogDetail | null>(null);
   relatedBlogs = signal<RelatedBlog[]>([]);
   isLoading = signal(true);
+
+  // Breadcrumb items
+  breadcrumbItems = signal<MenuItem[]>([]);
+  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
 
   hasBlog = computed(() => !!this.blog());
 
@@ -122,10 +125,7 @@ export class BlogDet {
           let newAttributes = attributes;
           if (finalIndex >= 0) {
             if (newAttributes.includes('id=')) {
-              newAttributes = newAttributes.replace(
-                /id="[^"]*"/,
-                `id="section-${finalIndex}"`
-              );
+              newAttributes = newAttributes.replace(/id="[^"]*"/, `id="section-${finalIndex}"`);
             } else {
               newAttributes = `${newAttributes} id="section-${finalIndex}"`;
             }
@@ -138,12 +138,12 @@ export class BlogDet {
               /class="([^"]*)"/,
               (m: string, classes: string) => {
                 return `class="${classes} ${finalIndex === activeIndex && finalIndex >= 0 ? 'section-heading-active' : 'section-heading'}"`;
-              }
+              },
             );
           }
 
           return `<h${level}${newAttributes}>${content}</h${level}>`;
-        }
+        },
       );
 
       // Clean up inline styles - remove font-family, font-size, line-height, color, text-align from inline styles
@@ -154,9 +154,7 @@ export class BlogDet {
           .replace(/line-height\s*:\s*[^;]+;?\s*/gi, '')
           .replace(/color\s*:\s*[^;]+;?\s*/gi, '')
           .replace(/text-align\s*:\s*[^;]+;?\s*/gi, '');
-        cleanedStyles = cleanedStyles
-          .replace(/;\s*;/g, ';')
-          .replace(/^\s*;\s*|\s*;\s*$/g, '');
+        cleanedStyles = cleanedStyles.replace(/;\s*;/g, ';').replace(/^\s*;\s*|\s*;\s*$/g, '');
         return cleanedStyles ? `style="${cleanedStyles}"` : '';
       });
     }
@@ -215,6 +213,7 @@ export class BlogDet {
           this.blog.set(response.blog);
           this.relatedBlogs.set(response.related_blogs ?? []);
           this.setSeoTags(response.blog);
+          this.updateBreadcrumbs(response.blog);
         }
         this.isLoading.set(false);
       },
@@ -280,8 +279,7 @@ export class BlogDet {
                 const targetElement = document.getElementById(sectionId);
                 if (targetElement) {
                   requestAnimationFrame(() => {
-                    const elementPosition =
-                      targetElement.getBoundingClientRect().top;
+                    const elementPosition = targetElement.getBoundingClientRect().top;
                     const scrollY = window.pageYOffset;
                     const offsetPosition = elementPosition + scrollY - 120;
 
@@ -322,33 +320,84 @@ export class BlogDet {
     return img.desktop ?? img.mobile ?? '/images/placeholder.png';
   }
 
+  private updateBreadcrumbs(blog: BlogDetail): void {
+    this.breadcrumbItems.set([{ label: 'المقالات', routerLink: '/blogs' }, { label: blog.title }]);
+  }
+
   private setSeoTags(blog: BlogDetail): void {
     const stripHtml = (html: string): string => {
       return html.replace(/<[^>]*>/g, '').trim();
     };
 
-    // Use API meta description if available, otherwise generate from content
-    const description = blog.meta_description
-      ?? (blog.small_text
+    const description =
+      blog.meta_description ??
+      (blog.small_text
         ? stripHtml(blog.small_text).substring(0, 160)
         : stripHtml(blog.text ?? '').substring(0, 160));
 
-    const image = typeof blog.main_image === 'string'
-      ? blog.main_image
-      : Array.isArray(blog.main_image)
-        ? blog.main_image[0]
-        : undefined;
+    const image =
+      typeof blog.main_image === 'string'
+        ? blog.main_image
+        : Array.isArray(blog.main_image)
+          ? blog.main_image[0]
+          : undefined;
 
-    // Use API meta title if available, otherwise use blog title
     const title = blog.meta_title ?? blog.title;
+    const siteUrl = this.seoService.getSiteUrl();
+    const pageUrl = `${siteUrl}/blog/${blog.slug}`;
 
     this.seoService.updateMetaTags({
       title: title,
       description: description + (blog.meta_description ? '' : '...'),
-      keywords: `${blog.title}, مقالات الذهب, أخبار الذهب, ${blog.small_text ?? ''}`,
-      canonicalUrl: `${this.seoService.getSiteUrl()}/blog/${blog.slug}`,
+      keywords: `${blog.title}, دبي, الذهب في الإمارات, ${blog.small_text ?? ''}`,
+      canonicalUrl: pageUrl,
       ogType: 'article',
-      ogImage: image
+      ogImage: image,
+      author: 'UAE Gold Prices',
+    });
+
+    // Article & Breadcrumb Schema
+    this.seoService.setJsonLd({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Article',
+          '@id': `${pageUrl}/#article`,
+          isPartOf: { '@id': `${pageUrl}/#webpage` },
+          author: { '@id': `${siteUrl}/#organization` },
+          headline: title,
+          datePublished: blog.published_at,
+          mainEntityOfPage: { '@id': `${pageUrl}/#webpage` },
+          image: image ? { '@type': 'ImageObject', url: image } : undefined,
+          description: description,
+          publisher: { '@id': `${siteUrl}/#organization` },
+          inLanguage: 'ar-AE',
+        },
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${pageUrl}/#breadcrumb`,
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'الرئيسية',
+              item: siteUrl,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'المقالات',
+              item: `${siteUrl}/blogs`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: blog.title,
+              item: pageUrl,
+            },
+          ],
+        },
+      ],
     });
   }
 }

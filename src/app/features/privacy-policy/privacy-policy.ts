@@ -5,10 +5,12 @@ import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
+import { MenuItem } from 'primeng/api';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
 
 @Component({
   selector: 'app-privacy-policy',
-  imports: [HeroSection, SectionTitle],
+  imports: [HeroSection, SectionTitle, BreadcrumbModule],
   templateUrl: './privacy-policy.html',
   styleUrl: './privacy-policy.css',
 })
@@ -35,6 +37,14 @@ export class PrivacyPolicy implements OnInit {
   ngOnInit(): void {
     this.fetchPrivacyData();
     this.setSeoTags();
+    this.updateBreadcrumbs();
+  }
+
+  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
+  breadcrumbItems = signal<MenuItem[]>([]);
+
+  private updateBreadcrumbs(): void {
+    this.breadcrumbItems.set([{ label: 'سياسة الخصوصية' }]);
   }
 
   private setSeoTags(): void {

@@ -5,10 +5,12 @@ import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
+import { MenuItem } from 'primeng/api';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
 
 @Component({
   selector: 'app-about',
-  imports: [HeroSection, SectionTitle],
+  imports: [HeroSection, SectionTitle, BreadcrumbModule],
   templateUrl: './about.html',
   styleUrl: './about.css',
 })
@@ -34,15 +36,50 @@ export class About implements OnInit {
   ngOnInit(): void {
     this.fetchAboutData();
     this.setSeoTags();
+    this.updateBreadcrumbs();
+  }
+
+  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
+  breadcrumbItems = signal<MenuItem[]>([]);
+
+  private updateBreadcrumbs(): void {
+    this.breadcrumbItems.set([{ label: 'من نحن' }]);
   }
 
   private setSeoTags(): void {
+    const siteUrl = this.seoService.getSiteUrl();
+    const pageUrl = `${siteUrl}/about-us`;
+
     this.seoService.updateMetaTags({
-      title: 'من نحن',
-      description: 'تعرف على موقع أسعار الذهب في الإمارات - مصدرك الموثوق لمتابعة أسعار الذهب اليومية في دبي وأبوظبي والشارقة. رؤيتنا ورسالتنا في تقديم أفضل خدمة لمتابعي أسعار الذهب.',
+      title: 'من نحن - أسعار الذهب في الإمارات',
+      description: 'تعرف على موقع أسعار الذهب في الإمارات - مصدرك الموثوق لمتابعة أسعار الذهب اليومية في دبي وأبوظبي. رؤيتنا ورسالتنا في تقديم أفضل خدمة لمتابعي الاقتصاد الإماراتي.',
       keywords: 'من نحن, عن الموقع, أسعار الذهب الإمارات, موقع الذهب, about UAE gold prices',
-      canonicalUrl: `${this.seoService.getSiteUrl()}/about-us`,
+      canonicalUrl: pageUrl,
       ogType: 'website'
+    });
+
+    // Breadcrumb Schema
+    this.seoService.setJsonLd({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BreadcrumbList',
+          'itemListElement': [
+            {
+              '@type': 'ListItem',
+              'position': 1,
+              'name': 'الرئيسية',
+              'item': siteUrl
+            },
+            {
+              '@type': 'ListItem',
+              'position': 2,
+              'name': 'من نحن',
+              'item': pageUrl
+            }
+          ]
+        }
+      ]
     });
   }
 

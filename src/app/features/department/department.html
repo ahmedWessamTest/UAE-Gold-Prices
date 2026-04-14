@@ -2,6 +2,10 @@
   [title]="departmentName()"
   subtitle="تابع أحدث المقالات والتحليلات حول أسواق الذهب والمعادن الثمينة"
   [backgroundImage]="heroImage()">
+  <!-- Breadcrumb Navigation on Hero -->
+  <div breadcrumb class="breadcrumb-wrapper hero-breadcrumb mb-4" dir="rtl">
+    <p-breadcrumb [model]="breadcrumbItems()" [home]="homeItem"></p-breadcrumb>
+  </div>
 </app-hero-section>
 
 <!-- Search Section -->

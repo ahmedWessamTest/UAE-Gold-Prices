@@ -161,12 +161,49 @@ export class Home implements OnInit, OnDestroy {
   }
 
   private setSeoTags(): void {
+    const title = 'أسعار الذهب في الإمارات اليوم | UAE Gold Prices';
+    const description = 'تابع أسعار الذهب اليومية في الإمارات لحظة بلحظة. عيار 24، 22، 21، 18 في دبي وأبوظبي. حاسبة الذهب المتقدمة وأحدث أخبار سوق المعادن الثمينة.';
+    
     this.seoService.updateMetaTags({
-      title: 'الرئيسية - أسعار الذهب اليومية',
-      description: 'تابع أسعار الذهب اليومية في الإمارات العربية المتحدة. احصل على أحدث أسعار الذهب بجميع العيارات (24، 22، 21، 18) مع حاسبة الذهب وتحويل العملات. Gold prices in UAE updated daily.',
-      keywords: 'أسعار الذهب, سعر الذهب اليوم, الذهب في الإمارات, gold price UAE, Dubai gold, أسعار الذهب دبي, عيار 24, عيار 22, عيار 21',
+      title: title,
+      description: description,
+      keywords: 'أسعار الذهب, سعر الذهب اليوم, الذهب في الإمارات, gold price UAE, Dubai gold rate, أسعار الذهب دبي, عيار 24, عيار 21, حاسبة الذهب',
       canonicalUrl: this.seoService.getSiteUrl(),
       ogType: 'website'
+    });
+
+    // WebSite & Organization Schema
+    this.seoService.setJsonLd({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': `${this.seoService.getSiteUrl()}/#website`,
+          'url': this.seoService.getSiteUrl(),
+          'name': 'UAE Gold Prices',
+          'description': description,
+          'publisher': {
+            '@id': `${this.seoService.getSiteUrl()}/#organization`
+          },
+          'inLanguage': 'ar-AE'
+        },
+        {
+          '@type': 'Organization',
+          '@id': `${this.seoService.getSiteUrl()}/#organization`,
+          'name': 'UAE Gold Prices',
+          'url': this.seoService.getSiteUrl(),
+          'logo': {
+            '@type': 'ImageObject',
+            'url': `${this.seoService.getSiteUrl()}/images/logo/logo.webp`,
+            'width': '192',
+            'height': '192'
+          },
+          'sameAs': [
+            'https://facebook.com/uaegoldprices',
+            'https://twitter.com/uaegoldprices'
+          ]
+        }
+      ]
     });
   }
 

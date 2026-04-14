@@ -6,6 +6,12 @@ import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { ApiService } from '../../core/services/api-service';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
+import { SeoService } from '../../core/services/seo.service';
+import { HomeBlogs } from '../home/home-blogs/home-blogs';
+import { LatestBlog } from '../../core/models/home.model';
+import { BlogsResponse } from '../../core/models/blogs.model';
+import { MenuItem } from 'primeng/api';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
 
 const METALS_CALC_STORAGE_KEY = 'metals_calculator_result';
 
@@ -58,13 +64,14 @@ interface RateLimitError {
 
 @Component({
   selector: 'app-metals-calculator',
-  imports: [HeroSection, SectionTitle, FormsModule, Select],
+  imports: [HeroSection, SectionTitle, FormsModule, Select, HomeBlogs, BreadcrumbModule],
   templateUrl: './metals-calculator.html',
   styleUrl: './metals-calculator.css',
 })
 export class MetalsCalculator implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly seoService = inject(SeoService);
 
   // Loading states
   isLoadingMetals = signal(true);
@@ -76,6 +83,7 @@ export class MetalsCalculator implements OnInit {
   metals = signal<Metal[]>([]);
   karats = signal<Karat[]>([]);
   currencies = signal<Currency[]>([]);
+  latestBlogs = signal<LatestBlog[]>([]);
 
   // Form values - using objects for PrimeNG Select
   selectedMetal: Metal | null = null;
@@ -168,9 +176,93 @@ export class MetalsCalculator implements OnInit {
     this.fetchMetalsList();
     this.fetchGoldList();
     this.fetchCurrencyList();
+    this.fetchLatestBlogs();
     this.loadSavedResult();
+    this.setSeoTags();
+    this.updateBreadcrumbs();
   }
 
+  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
+  breadcrumbItems = signal<MenuItem[]>([]);
+
+  private updateBreadcrumbs(): void {
+    this.breadcrumbItems.set([{ label: 'حاسبة المعادن' }]);
+  }
+  private setSeoTags(): void {
+    const title = 'حاسبة المعادن الثمينة في الإمارات - أسعار الذهب والفضة اليوم | UAE Gold Prices';
+    const description = 'احسب أسعار المعادن الثمينة (ذهب، فضة، بلاتين، بالاديوم) في الإمارات لحظة بلحظة. حاسبة دقيقة بجميع العيارات والعملات العالمية مع تحديثات صالة التداول.';
+    const siteUrl = this.seoService.getSiteUrl();
+    const pageUrl = `${siteUrl}/metals-calculator`;
+
+    this.seoService.updateMetaTags({
+      title: title,
+      description: description,
+      keywords: 'حاسبة المعادن, سعر الفضة اليوم, سعر البلاتين الإمارات, أسعار الذهب دبي, تحويل العملات, معادن ثمنية, gold and silver prices UAE',
+      canonicalUrl: pageUrl,
+      ogType: 'website',
+    });
+
+    // WebApplication, Breadcrumb & FAQ Schema
+    this.seoService.setJsonLd({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebApplication',
+          'name': 'حاسبة المعادن الثمينة الإمارات',
+          'url': pageUrl,
+          'description': description,
+          'applicationCategory': 'FinanceApplication',
+          'operatingSystem': 'All'
+        },
+        {
+          '@type': 'BreadcrumbList',
+          'itemListElement': [
+            {
+              '@type': 'ListItem',
+              'position': 1,
+              'name': 'الرئيسية',
+              'item': siteUrl
+            },
+            {
+              '@type': 'ListItem',
+              'position': 2,
+              'name': 'حاسبة المعادن',
+              'item': pageUrl
+            }
+          ]
+        },
+        {
+          '@type': 'FAQPage',
+          'mainEntity': [
+            {
+              '@type': 'Question',
+              'name': 'كيف يمكنني حساب سعر الفضة في دبي؟',
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': 'يمكنك استخدام حاسبة المعادن لدينا، اختيار "فضة" من قائمة المعادن، ثم إدخال الوزن والعيار للحصول على تقييم فوري بالدرهم الإماراتي بناءً على أسعار السوق الحالية.'
+              }
+            },
+            {
+              '@type': 'Question',
+              'name': 'ما هي أنواع المعادن الثمينة التي تغطيها الحاسبة؟',
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': 'تغطي الحاسبة الذهب (بمختلف عياراته)، الفضة، البلاتين، والبالاديوم، مع توفير أسعار مباشرة بالدرهم الإماراتي والعملات العالمية.'
+              }
+            },
+            {
+              '@type': 'Question',
+              'name': 'هل أسعار المعادن في الحاسبة محدثة؟',
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': 'نعم، يتم تحديث البيانات دورياً لتتبع أسعار الصرف العالمية وأسعار المعادن في البورصات الدولية المطبقة في أسواق الإمارات.'
+              }
+            }
+          ]
+        }
+      ]
+    });
+  }
   private fetchMetalsList(): void {
     this.apiService.get<MetalsApiResponse>(API_END_POINTS.METALS_LIST).subscribe({
       next: (response) => {
@@ -214,15 +306,18 @@ export class MetalsCalculator implements OnInit {
       next: (response) => {
         if (response?.success && response.currencies) {
           // Transform { "USD": "الدولار الأمريكي" } to [{ code: "USD", name: "الدولار الأمريكي", flag: "us" }]
-          const currenciesArray: Currency[] = Object.entries(response.currencies).map(([code, name]) => ({
-            code,
-            name,
-            flag: this.currencyFlagMap[code] ?? '',
-          }));
+          const currenciesArray: Currency[] = Object.entries(response.currencies).map(
+            ([code, name]) => ({
+              code,
+              name,
+              flag: this.currencyFlagMap[code] ?? '',
+            }),
+          );
           this.currencies.set(currenciesArray);
 
           // Set default currency (AED or first available)
-          const defaultCurrency = currenciesArray.find((c) => c.code === 'AED') ?? currenciesArray[0];
+          const defaultCurrency =
+            currenciesArray.find((c) => c.code === 'AED') ?? currenciesArray[0];
           if (defaultCurrency && !this.selectedCurrency) {
             this.selectedCurrency = defaultCurrency;
           }
@@ -253,7 +348,13 @@ export class MetalsCalculator implements OnInit {
   }
 
   isFormValid(): boolean {
-    return !!this.selectedMetal && !!this.selectedKarat && !!this.weight && this.weight > 0 && !!this.selectedCurrency;
+    return (
+      !!this.selectedMetal &&
+      !!this.selectedKarat &&
+      !!this.weight &&
+      this.weight > 0 &&
+      !!this.selectedCurrency
+    );
   }
 
   onMetalChange(): void {
@@ -277,7 +378,7 @@ export class MetalsCalculator implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       const savedData = localStorage.getItem(METALS_CALC_STORAGE_KEY);
       if (!savedData) return true;
-      
+
       try {
         const parsed = JSON.parse(savedData);
         if (parsed.timestamp) {
@@ -298,17 +399,17 @@ export class MetalsCalculator implements OnInit {
         this.remainingTime.set(null);
         return;
       }
-      
+
       try {
         const parsed = JSON.parse(savedData);
         if (parsed.timestamp) {
           const hoursDiff = (Date.now() - parsed.timestamp) / (1000 * 60 * 60);
-          
+
           if (hoursDiff < this.COOLDOWN_HOURS) {
             const remaining = this.COOLDOWN_HOURS - hoursDiff;
             this.remainingTime.set({
               hours: Math.floor(remaining),
-              minutes: Math.floor((remaining % 1) * 60)
+              minutes: Math.floor((remaining % 1) * 60),
             });
           } else {
             this.remainingTime.set(null);
@@ -360,11 +461,13 @@ export class MetalsCalculator implements OnInit {
         this.isCalculating.set(false);
         if (error.status === 429 && error.error) {
           const rateLimitData = error.error as RateLimitError;
-          const { hours, minutes } = this.convertSecondsToHoursMinutes(rateLimitData.retry_after_seconds);
+          const { hours, minutes } = this.convertSecondsToHoursMinutes(
+            rateLimitData.retry_after_seconds,
+          );
           this.rateLimitError.set({
             message: rateLimitData.message,
             hours,
-            minutes
+            minutes,
           });
         }
       },
@@ -406,21 +509,21 @@ export class MetalsCalculator implements OnInit {
             this.showResult.set(true);
             // Restore selections
             if (parsed.metalCode) {
-              this.selectedMetal = { 
-                code: parsed.metalCode, 
-                name: this.metalNamesAr[parsed.metalCode] ?? parsed.metalCode 
+              this.selectedMetal = {
+                code: parsed.metalCode,
+                name: this.metalNamesAr[parsed.metalCode] ?? parsed.metalCode,
               };
             }
             if (parsed.karatValue) {
-              this.selectedKarat = { 
-                name: `${parsed.karatValue} `, 
-                value: parsed.karatValue 
+              this.selectedKarat = {
+                name: `${parsed.karatValue} `,
+                value: parsed.karatValue,
               };
             }
-            this.selectedCurrency = { 
-              code: parsed.currencyCode, 
-              name: parsed.currencyName ?? '', 
-              flag: this.currencyFlagMap[parsed.currencyCode] ?? '' 
+            this.selectedCurrency = {
+              code: parsed.currencyCode,
+              name: parsed.currencyName ?? '',
+              flag: this.currencyFlagMap[parsed.currencyCode] ?? '',
             };
             this.weight = parsed.weight ?? null;
             // Update remaining time for cooldown
@@ -434,7 +537,12 @@ export class MetalsCalculator implements OnInit {
   }
 
   private saveResultToStorage(price: number, pricePerGram: number): void {
-    if (isPlatformBrowser(this.platformId) && this.selectedCurrency && this.selectedMetal && this.selectedKarat) {
+    if (
+      isPlatformBrowser(this.platformId) &&
+      this.selectedCurrency &&
+      this.selectedMetal &&
+      this.selectedKarat
+    ) {
       const dataToSave = {
         price,
         pricePerGram,
@@ -463,5 +571,15 @@ export class MetalsCalculator implements OnInit {
 
   dismissRateLimitError(): void {
     this.rateLimitError.set(null);
+  }
+
+  private fetchLatestBlogs(): void {
+    this.apiService.get<BlogsResponse>(API_END_POINTS.BLOGS + '?per_page=3').subscribe({
+      next: (response) => {
+        if (response?.blogs?.data) {
+          this.latestBlogs.set(response.blogs.data);
+        }
+      }
+    });
   }
 }

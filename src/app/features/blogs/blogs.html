@@ -2,6 +2,10 @@
   [title]="bannerSection()?.title ?? 'المقالات والأخبار'"
   [subtitle]="bannerSection()?.text ?? 'تابع أحدث المقالات والتحليلات حول أسواق الذهب والمعادن الثمينة'"
   [backgroundImage]="bannerSection()?.main_image ?? ''">
+  <!-- Breadcrumb Navigation on Hero -->
+  <div breadcrumb class="hero-breadcrumb" dir="rtl">
+    <p-breadcrumb [model]="breadcrumbItems()" [home]="homeItem"></p-breadcrumb>
+  </div>
 </app-hero-section>
 
 <!-- Search Section -->

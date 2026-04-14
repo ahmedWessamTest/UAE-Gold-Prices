@@ -18,6 +18,7 @@ export interface BlogDetail {
   meta_title: string | null;
   meta_description: string | null;
   page_schema: string | null;
+  published_at: string;
 }
 
 export interface RelatedBlog {

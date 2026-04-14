@@ -9,10 +9,12 @@ import { SeoService } from '../../core/services/seo.service';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
 import { BlogSearchPipe } from '../../shared/pipes/blog-search.pipe';
+import { MenuItem } from 'primeng/api';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
 
 @Component({
   selector: 'app-blogs',
-  imports: [HeroSection, SectionTitle, RouterLink, PaginatorModule, FormsModule, BlogSearchPipe],
+  imports: [HeroSection, SectionTitle, RouterLink, PaginatorModule, FormsModule, BlogSearchPipe, BreadcrumbModule],
   templateUrl: './blogs.html',
   styleUrl: './blogs.css',
 })
@@ -90,6 +92,14 @@ export class Blogs implements OnInit {
   ngOnInit(): void {
     this.loadBlogs(1);
     this.setSeoTags();
+    this.updateBreadcrumbs();
+  }
+
+  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
+  breadcrumbItems = signal<MenuItem[]>([]);
+
+  private updateBreadcrumbs(): void {
+    this.breadcrumbItems.set([{ label: 'المدونة' }]);
   }
 
   private setSeoTags(): void {

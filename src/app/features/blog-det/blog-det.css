@@ -1,33 +1,3 @@
-/* Blog Hero Section */
-.blog-hero-section {
-  position: relative;
-  width: 100%;
-  height: 80vh;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.blog-hero-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6));
-  z-index: 1;
-}
-
-.blog-hero-content {
-  padding: 4rem 0;
-  position: relative;
-  z-index: 2;
-}
-
 /* Table of Contents */
 .toc-container {
   direction: rtl;
@@ -41,7 +11,7 @@
 .toc-title {
   font-size: 1.5rem;
   font-weight: bold;
-  color: #3C2E00;
+  color: #3c2e00;
   font-family: 'Tajawal', sans-serif !important;
   margin: 0;
 }
@@ -62,7 +32,7 @@
   cursor: pointer;
   transition: all 0.3s ease;
   position: relative;
-  color: #5D5D5D;
+  color: #5d5d5d;
   font-size: 1rem;
   font-family: 'Tajawal', sans-serif !important;
   border-radius: 0.5rem;
@@ -70,12 +40,12 @@
 }
 
 .toc-item:hover {
-  color: #D0A51A;
+  color: #d0a51a;
   background-color: rgba(208, 165, 26, 0.05);
 }
 
 .toc-item-active {
-  color: #D0A51A !important;
+  color: #d0a51a !important;
   font-weight: 600;
 }
 
@@ -108,7 +78,7 @@
   bottom: 0;
   width: 4px;
   border-radius: 47px;
-  background-color: #D0A51A;
+  background-color: #d0a51a;
 }
 
 /* TOC Level Indentation (RTL - indent from right) */
@@ -151,12 +121,12 @@
   inset: 0;
   border-radius: 1rem;
   padding: 2px;
-  background: linear-gradient(135deg, #D0A51A 0%,#B87313 100%);
-  -webkit-mask: 
-    linear-gradient(#fff 0 0) content-box, 
+  background: linear-gradient(135deg, #d0a51a 0%, #b87313 100%);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
-  mask: 
-    linear-gradient(#fff 0 0) content-box, 
+  mask:
+    linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -200,7 +170,7 @@
 
 /* Blog Content Styles */
 .blog-content {
-  color: #3C2E00;
+  color: #3c2e00;
   line-height: 1.9;
   font-family: 'Tajawal', sans-serif !important;
   direction: rtl !important;
@@ -222,7 +192,7 @@
 .blog-content h5,
 .blog-content h6 {
   font-family: 'Changa', sans-serif !important;
-  color: #D0A51A !important;
+  color: #d0a51a !important;
   font-weight: 700 !important;
   direction: rtl !important;
   /* margin-top: 2rem !important; */
@@ -233,12 +203,13 @@
 .blog-content span[style] {
   font-family: 'Tajawal', sans-serif !important;
   direction: rtl !important;
-  color: #3C2E00 !important;
+  color: #3c2e00 !important;
   font-size: 1.1rem !important;
   text-align: justify !important;
 }
 
-.blog-content *:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(img):not(table):not(th):not(td) {
+.blog-content
+  *:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(img):not(table):not(th):not(td) {
   text-align: justify !important;
 }
 
@@ -249,7 +220,7 @@
   margin-bottom: 1.5rem !important;
   font-size: 1.1rem !important;
   line-height: 1.9 !important;
-  color: #3C2E00 !important;
+  color: #3c2e00 !important;
   font-family: 'Tajawal', sans-serif !important;
   direction: rtl !important;
   text-align: justify !important;
@@ -258,7 +229,7 @@
 
 .blog-content h1 {
   font-size: 2.25rem !important;
-  color: #D0A51A !important;
+  color: #d0a51a !important;
 }
 
 .blog-content h2,
@@ -266,7 +237,7 @@
   font-family: 'Tajawal', sans-serif !important;
   direction: rtl !important;
   text-align: right !important;
-  color: #D0A51A !important;
+  color: #d0a51a !important;
   font-size: 1.2rem !important;
   font-weight: 700 !important;
   /* margin-top: 2.5rem !important; */
@@ -280,7 +251,7 @@
 
 .blog-content .section-heading-active,
 .blog-content h2.section-heading-active {
-  color: #D0A51A !important;
+  color: #d0a51a !important;
   /* border-bottom: 3px solid #D0A51A !important; */
   /* background-color: rgba(208, 165, 26, 0.08) !important; */
   /* padding: 1rem !important; */
@@ -289,58 +260,58 @@
 
 .blog-content h3 {
   font-size: 1.5rem !important;
-  color: #D0A51A !important;
+  color: #d0a51a !important;
 }
 
 .blog-content h4 {
   font-size: 1.35rem !important;
-  color: #D0A51A !important;
+  color: #d0a51a !important;
 }
 
 .blog-content h5 {
   font-size: 1.2rem !important;
-  color: #D0A51A !important;
+  color: #d0a51a !important;
 }
 
 .blog-content h6 {
   font-size: 1.1rem !important;
-  color: #D0A51A !important;
+  color: #d0a51a !important;
 }
 
 .blog-content strong,
 .blog-content b {
-  color: #3C2E00 !important;
+  color: #3c2e00 !important;
   font-weight: bold !important;
   font-family: 'Tajawal', sans-serif !important;
 }
 
 .blog-content a {
-  color: #D0A51A !important;
+  color: #d0a51a !important;
   text-decoration: underline !important;
   transition: color 0.3s ease !important;
   font-family: 'Tajawal', sans-serif !important;
 }
 
 .blog-content a:hover {
-  color: #B87313 !important;
+  color: #b87313 !important;
 }
 
 .blog-content em,
 .blog-content i {
   font-style: italic !important;
   font-family: 'Tajawal', sans-serif !important;
-  color: #3C2E00 !important;
+  color: #3c2e00 !important;
 }
 
 .blog-content u {
   text-decoration: underline !important;
   font-family: 'Tajawal', sans-serif !important;
-  color: #3C2E00 !important;
+  color: #3c2e00 !important;
 }
 
 .blog-content mark {
   background-color: rgba(208, 165, 26, 0.2) !important;
-  color: #3C2E00 !important;
+  color: #3c2e00 !important;
   padding: 0.1em 0.3em !important;
   font-family: 'Tajawal', sans-serif !important;
   border-radius: 0.25rem;
@@ -382,7 +353,7 @@
 .blog-content li {
   margin-bottom: 0.75rem !important;
   line-height: 1.9 !important;
-  color: #3C2E00 !important;
+  color: #3c2e00 !important;
   font-family: 'Tajawal', sans-serif !important;
   direction: rtl !important;
   font-size: 1.1rem !important;
@@ -398,14 +369,14 @@
   top: 0.75rem !important;
   width: 8px !important;
   height: 8px !important;
-  background-color: #D0A51A !important;
+  background-color: #d0a51a !important;
   border-radius: 50% !important;
 }
 
 /* Nested ul - circle bullet */
 .blog-content ul ul > li::before {
   background-color: transparent !important;
-  border: 2px solid #D0A51A !important;
+  border: 2px solid #d0a51a !important;
   width: 6px !important;
   height: 6px !important;
 }
@@ -413,7 +384,7 @@
 /* Third level ul - square bullet */
 .blog-content ul ul ul > li::before {
   border-radius: 0 !important;
-  background-color: #D0A51A !important;
+  background-color: #d0a51a !important;
   width: 6px !important;
   height: 6px !important;
 }
@@ -428,7 +399,7 @@
   position: absolute !important;
   right: 0 !important;
   top: 0 !important;
-  color: #D0A51A !important;
+  color: #d0a51a !important;
   font-weight: 700 !important;
   font-size: 1.1rem !important;
 }
@@ -480,14 +451,14 @@
 }
 
 .blog-content th {
-  background-color: #D0A51A;
+  background-color: #d0a51a;
   font-weight: bold;
   color: #fff;
 }
 
 .blog-content blockquote,
 .blog-content .quote-section {
-  background-color: #D0A51A;
+  background-color: #d0a51a;
   color: #fff;
   padding: 2rem;
   margin: 2rem 0;
@@ -544,7 +515,7 @@
 .blog-content h5[style],
 .blog-content h6[style] {
   font-family: 'Changa', sans-serif !important;
-  color: #D0A51A !important;
+  color: #d0a51a !important;
   text-align: right !important;
 }
 
@@ -572,8 +543,6 @@
 .section-pattern {
   position: relative;
 }
-
-
 
 .section-pattern-right::before {
   right: 0;
@@ -619,7 +588,7 @@
 
 /* Prose Overrides */
 .prose {
-  color: #3C2E00;
+  color: #3c2e00;
 }
 
 .prose p {
@@ -645,10 +614,11 @@
 
 .blog-content h3 {
   font-size: 1.5rem !important;
-  font-family: 'Tajawal', sans-serif !important;  }
+  font-family: 'Tajawal', sans-serif !important;
+}
 .blog-content p {
   font-size: 1rem !important;
-  
+
   font-weight: 500 !important;
   font-family: 'Tajawal', sans-serif !important;
 }
@@ -660,7 +630,7 @@
 
   .blog-content p {
     font-size: 1rem !important;
-    
+
     font-weight: 500 !important;
     font-family: 'Tajawal', sans-serif !important;
   }
@@ -677,7 +647,8 @@
 
   .blog-content h3 {
     font-size: 1.5rem !important;
-    font-family: 'Tajawal', sans-serif !important;  }
+    font-family: 'Tajawal', sans-serif !important;
+  }
 
   .blog-content blockquote,
   .blog-content .quote-section {
@@ -741,4 +712,11 @@
     width: 150px;
     height: 150px;
   }
+}
+.p-breadcrumb-list .p-breadcrumb-separator {
+  transform: rotate(180deg);
+  color: white !important;
+}
+.p-breadcrumb-item-label {
+  color: white !important;
 }

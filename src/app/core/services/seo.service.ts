@@ -82,6 +82,32 @@ export class SeoService {
   }
 
   /**
+   * Set JSON-LD structured data for the page
+   */
+  setJsonLd(data: any): void {
+    const existingScript = this.document.getElementById('seo-json-ld');
+    if (existingScript) {
+      existingScript.remove();
+    }
+
+    const script = this.document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'seo-json-ld';
+    script.text = JSON.stringify(data);
+    this.document.head.appendChild(script);
+  }
+
+  /**
+   * Remove JSON-LD script tag
+   */
+  removeJsonLd(): void {
+    const script = this.document.getElementById('seo-json-ld');
+    if (script) {
+      script.remove();
+    }
+  }
+
+  /**
    * Update or create a meta tag
    */
   private updateTag(attrSelector: 'name' | 'property', name: string, content: string): void {

@@ -9,11 +9,13 @@ import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
+import { MenuItem } from 'primeng/api';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
 
 @Component({
   selector: 'app-department',
   standalone: true,
-  imports: [HeroSection, SectionTitle, RouterLink, PaginatorModule, FormsModule],
+  imports: [HeroSection, SectionTitle, RouterLink, PaginatorModule, FormsModule, BreadcrumbModule],
   templateUrl: './department.html',
   styleUrl: './department.css',
 })
@@ -29,6 +31,10 @@ export class Department {
   department = signal<DepartmentModel | null>(null);
   blogs = signal<BlogItem[]>([]);
   isLoading = signal(true);
+
+  // Breadcrumb
+  breadcrumbItems = signal<MenuItem[]>([]);
+  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
 
   // Search
   searchInput = signal('');    // What user types in input
@@ -94,6 +100,7 @@ export class Department {
         if (response?.department) {
           this.department.set(response.department);
           this.setSeoTags(response.department);
+          this.updateBreadcrumbs(response.department);
         }
         if (response?.blogs) {
           this.blogs.set(response.blogs.data);
@@ -159,5 +166,32 @@ export class Department {
       ogType: 'website',
       ogImage: department.banner_image
     });
+
+    // Breadcrumb Schema
+    const siteUrl = this.seoService.getSiteUrl();
+    this.seoService.setJsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      'itemListElement': [
+        {
+          '@type': 'ListItem',
+          'position': 1,
+          'name': 'الرئيسية',
+          'item': siteUrl
+        },
+        {
+          '@type': 'ListItem',
+          'position': 2,
+          'name': department.name,
+          'item': `${siteUrl}/department/${department.slug}`
+        }
+      ]
+    });
+  }
+
+  private updateBreadcrumbs(department: DepartmentModel): void {
+    this.breadcrumbItems.set([
+      { label: department.name }
+    ]);
   }
 }

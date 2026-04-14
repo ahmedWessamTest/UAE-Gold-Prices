@@ -4,6 +4,8 @@ import { Router, RouterOutlet } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
+import { MenuItem } from 'primeng/api';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { COUNTRIES, Country } from '../../core/data/countries';
 import { ContactBanner, ContactInfo, ContactPageResponse } from '../../core/models/contact.model';
@@ -22,6 +24,7 @@ import { SectionTitle } from '../../shared/components/section-title/section-titl
     ButtonModule,
     HeroSection,
     SectionTitle,
+    BreadcrumbModule,
   ],
   templateUrl: './contact-us.html',
   styleUrl: './contact-us.css',
@@ -97,15 +100,50 @@ export class ContactUs implements OnInit {
   ngOnInit(): void {
     this.loadBannerData();
     this.loadContactInfo();
+    this.updateBreadcrumbs();
+  }
+
+  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
+  breadcrumbItems = signal<MenuItem[]>([]);
+
+  private updateBreadcrumbs(): void {
+    this.breadcrumbItems.set([{ label: 'تواصل معنا' }]);
   }
 
   private setSeoTags(banner: ContactBanner): void {
+    const siteUrl = this.seoService.getSiteUrl();
+    const pageUrl = `${siteUrl}/contact-us`;
+
     this.seoService.updateMetaTags({
-      title: banner.meta_title ?? 'اتصل بنا',
+      title: banner.meta_title ?? 'تواصل معنا - استفسارات أسعار الذهب',
       description: banner.meta_description ?? 'تواصل معنا للاستفسارات والاقتراحات حول أسعار الذهب في الإمارات. نحن هنا لمساعدتك والإجابة على جميع أسئلتك المتعلقة بالذهب والعملات.',
-      keywords: 'اتصل بنا, تواصل معنا, contact us, استفسارات الذهب, خدمة العملاء',
-      canonicalUrl: `${this.seoService.getSiteUrl()}/contact-us`,
+      keywords: 'اتصل بنا, تواصل معنا, contact us, استفسارات الذهب, خدمة العملاء, Dubai gold support',
+      canonicalUrl: pageUrl,
       ogType: 'website'
+    });
+
+    // Breadcrumb Schema
+    this.seoService.setJsonLd({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BreadcrumbList',
+          'itemListElement': [
+            {
+              '@type': 'ListItem',
+              'position': 1,
+              'name': 'الرئيسية',
+              'item': siteUrl
+            },
+            {
+              '@type': 'ListItem',
+              'position': 2,
+              'name': 'اتصل بنا',
+              'item': pageUrl
+            }
+          ]
+        }
+      ]
     });
   }
 

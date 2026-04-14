@@ -1,59 +1,75 @@
 <section class="relative py-20 pt-60 md:pt-40">
-    <div class="container mx-auto px-5 lg:px-20">
-        <!-- Header with title and learn more link -->
-        <div class="flex items-center justify-between mb-10">
-            <app-section-title [title]="'الأقسام'"></app-section-title>
-           
-        </div>
-
-        <!-- Main content: Ad on left, Categories grid on right -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Categories grid (right side) -->
-            <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
-                @for (department of departments(); track department.slug) {
-                    <div class="category-card rounded-2xl relative overflow-hidden shadow-lg">
-                        <div class="flex flex-col items-center justify-center h-full ">
-                            <div class="relative">
-                                <div class=" bg-black flex items-center justify-center shadow-[0_0_20px_rgba(208,165,26,0.8)] overflow-hidden">
-                                    <img [src]="department.main_image" [alt]="department.name" 
-                                        class="w-full h-full! object-cover" />
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Hover Overlay -->
-                        <div class="card-overlay">
-                            <div class="flex justify-center items-center gap-2">
-                                <div class=" bg-[#D0A51A] rounded-full"></div>
-                                <h3 class="text-white text-2xl font-bold">{{ department.name }}</h3>
-                            </div>
-                            <a [routerLink]="['/department', department.slug]"
-                                class="px-4 py-2 bg-[#00843D] text-white font-medium text-base rounded-xl flex items-center gap-2 transition duration-300 hover:bg-[#006B2E]">
-                                <span>عرض المقالات</span>
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 19l-7-7 7-7"></path>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                } @empty {
-                    <!-- Fallback cards when no data -->
-                    <div class="category-card bg-[#FFE066] rounded-2xl p-6 relative overflow-hidden shadow-lg animate-pulse">
-                        <div class="flex flex-col items-center justify-center h-full min-h-100">
-                            <div class="w-24 h-24 bg-gray-300 rounded-full"></div>
-                        </div>
-                    </div>
-                    <div class="category-card bg-[#FFE066] rounded-2xl p-6 relative overflow-hidden shadow-lg animate-pulse">
-                        <div class="flex flex-col items-center justify-center h-full min-h-100">
-                            <div class="w-24 h-24 bg-gray-300 rounded-full"></div>
-                        </div>
-                    </div>
-                }
-            </div>
-            <!-- Advertisement placeholder (left side) -->
-            <div class="lg:col-span-1 bg-gray-200 rounded-2xl flex items-center justify-center min-h-125">
-                <p class="text-2xl font-medium text-[#3C2E00]">اعلان</p>
-            </div>
-        </div>
+  <div class="container mx-auto px-5 lg:px-20">
+    <!-- Header with title and learn more link -->
+    <div class="flex items-center justify-between mb-10">
+      <app-section-title [title]="'الأقسام'"></app-section-title>
     </div>
+
+    <!-- Main content: Ad on left, Categories grid on right -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Categories grid (right side) -->
+      <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+        @for (department of departments(); track department.slug) {
+          <div class="category-card rounded-2xl relative overflow-hidden shadow-lg">
+            <div class="flex flex-col items-center justify-center h-full">
+              <div class="relative">
+                <div
+                  class="bg-black flex items-center justify-center shadow-[0_0_20px_rgba(208,165,26,0.8)] overflow-hidden"
+                >
+                  <img
+                    [src]="department.main_image"
+                    [alt]="department.name"
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full! object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+            <!-- Hover Overlay -->
+            <div class="card-overlay">
+              <div class="flex justify-center items-center gap-2">
+                <div class="bg-[#D0A51A] rounded-full"></div>
+                <h3 class="text-white text-2xl font-bold">{{ department.name }}</h3>
+              </div>
+              <a
+                [routerLink]="['/department', department.slug]"
+                class="px-4 py-2 bg-[#00843D] text-white font-medium text-base rounded-xl flex items-center gap-2 transition duration-300 hover:bg-[#006B2E]"
+              >
+                <span>عرض المقالات</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 19l-7-7 7-7"
+                  ></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        } @empty {
+          <!-- Fallback cards when no data -->
+          <div
+            class="category-card bg-[#FFE066] rounded-2xl p-6 relative overflow-hidden shadow-lg animate-pulse"
+          >
+            <div class="flex flex-col items-center justify-center h-full min-h-100">
+              <div class="w-24 h-24 bg-gray-300 rounded-full"></div>
+            </div>
+          </div>
+          <div
+            class="category-card bg-[#FFE066] rounded-2xl p-6 relative overflow-hidden shadow-lg animate-pulse"
+          >
+            <div class="flex flex-col items-center justify-center h-full min-h-100">
+              <div class="w-24 h-24 bg-gray-300 rounded-full"></div>
+            </div>
+          </div>
+        }
+      </div>
+      <!-- Advertisement placeholder (left side) -->
+      <div class="lg:col-span-1 bg-gray-200 rounded-2xl flex items-center justify-center min-h-125">
+        <p class="text-2xl font-medium text-[#3C2E00]">اعلان</p>
+      </div>
+    </div>
+  </div>
 </section>

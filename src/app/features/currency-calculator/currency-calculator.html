@@ -1,5 +1,9 @@
 <app-hero-section [title]="'تحويل الدراهم الإماراتي إلى الدولار الأمريكي'"
     [subtitle]="'محول العملات أسعار الذهب ف الإمارات'" [backgroundImage]="'/images/hero/currency.webp'">
+    <!-- Breadcrumb Navigation on Hero -->
+    <div breadcrumb class="hero-breadcrumb" dir="rtl">
+        <p-breadcrumb [model]="breadcrumbItems()" [home]="homeItem"></p-breadcrumb>
+    </div>
 </app-hero-section>
 
 <!-- Currency Calculator Section -->
