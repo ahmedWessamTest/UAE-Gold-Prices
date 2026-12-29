@@ -3,14 +3,14 @@ import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { PrivacyPolicyResponse } from '../../core/models/privacy-policy.model';
 import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
+import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
 import { MenuItem } from 'primeng/api';
-import { BreadcrumbModule } from 'primeng/breadcrumb';
 
 @Component({
   selector: 'app-privacy-policy',
-  imports: [HeroSection, SectionTitle, BreadcrumbModule],
+  imports: [HeroSection, SectionTitle, Breadcrumb],
   templateUrl: './privacy-policy.html',
   styleUrl: './privacy-policy.css',
 })
@@ -40,7 +40,6 @@ export class PrivacyPolicy implements OnInit {
     this.updateBreadcrumbs();
   }
 
-  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
   breadcrumbItems = signal<MenuItem[]>([]);
 
   private updateBreadcrumbs(): void {

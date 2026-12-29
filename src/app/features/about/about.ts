@@ -13,11 +13,11 @@ import { SeoService } from '../../core/services/seo.service';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
 import { MenuItem } from 'primeng/api';
-import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
 
 @Component({
   selector: 'app-about',
-  imports: [HeroSection, SectionTitle, BreadcrumbModule],
+  imports: [HeroSection, SectionTitle, Breadcrumb],
   templateUrl: './about.html',
   styleUrl: './about.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,7 +47,6 @@ export class About implements OnInit {
     this.updateBreadcrumbs();
   }
 
-  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
   breadcrumbItems = signal<MenuItem[]>([]);
 
   private updateBreadcrumbs(): void {
@@ -67,29 +66,7 @@ export class About implements OnInit {
       ogType: 'website',
     });
 
-    // Breadcrumb Schema
-    this.seoService.setJsonLd({
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'الرئيسية',
-              item: siteUrl,
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'من نحن',
-              item: pageUrl,
-            },
-          ],
-        },
-      ],
-    });
+    this.seoService.removeJsonLd();
   }
 
   private fetchAboutData(): void {

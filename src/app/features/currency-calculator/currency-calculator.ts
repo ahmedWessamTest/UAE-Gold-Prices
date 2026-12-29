@@ -12,9 +12,9 @@ import { Select } from 'primeng/select';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
+import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { MenuItem } from 'primeng/api';
-import { BreadcrumbModule } from 'primeng/breadcrumb';
 
 const CURRENCY_CALC_STORAGE_KEY = 'currency_calculator_result';
 
@@ -47,7 +47,7 @@ interface RateLimitError {
 
 @Component({
   selector: 'app-currency-calculator',
-  imports: [HeroSection, FormsModule, Select, BreadcrumbModule],
+  imports: [HeroSection, FormsModule, Select, Breadcrumb],
   templateUrl: './currency-calculator.html',
   styleUrl: './currency-calculator.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -148,7 +148,6 @@ export class CurrencyCalculator implements OnInit {
     this.updateBreadcrumbs();
   }
 
-  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
   breadcrumbItems = signal<MenuItem[]>([]);
 
   private updateBreadcrumbs(): void {

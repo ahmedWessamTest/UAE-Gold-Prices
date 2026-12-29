@@ -4,9 +4,7 @@
   [backgroundImage]="'/images/hero/currency.webp'"
 >
   <!-- Breadcrumb Navigation on Hero -->
-  <div breadcrumb class="hero-breadcrumb" dir="rtl">
-    <p-breadcrumb [model]="breadcrumbItems()" [home]="homeItem"></p-breadcrumb>
-  </div>
+  <app-breadcrumb breadcrumb [items]="breadcrumbItems()" />
 </app-hero-section>
 
 <!-- Currency Calculator Section -->

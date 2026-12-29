@@ -20,7 +20,7 @@ import { Pagination } from '../../shared/components/pagination/pagination';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
 import { BlogSearchPipe } from '../../shared/pipes/blog-search.pipe';
 import { MenuItem } from 'primeng/api';
-import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
 
 @Component({
   selector: 'app-blogs',
@@ -31,7 +31,7 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
     Pagination,
     FormsModule,
     BlogSearchPipe,
-    BreadcrumbModule,
+    Breadcrumb,
   ],
   templateUrl: './blogs.html',
   styleUrl: './blogs.css',
@@ -112,13 +112,16 @@ export class Blogs implements OnInit {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const rawPage = Number(params.get('page'));
       const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+      const search = params.get('search')?.trim() ?? '';
+
       this.currentPage.set(page);
+      this.searchInput.set(search);
+      this.searchQuery.set(search);
       this.setSeoTags(page, this.lastPage());
       this.loadBlogs(page);
     });
   }
 
-  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
   breadcrumbItems = signal<MenuItem[]>([]);
 
   private updateBreadcrumbs(): void {
@@ -143,6 +146,8 @@ export class Blogs implements OnInit {
       nextUrl,
       ogType: 'website',
     });
+
+    this.seoService.removeJsonLd();
   }
 
   loadBlogs(page: number): void {

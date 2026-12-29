@@ -2,6 +2,19 @@ import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
+export interface BreadcrumbListItemSchema {
+  '@type': 'ListItem';
+  position: number;
+  name: string;
+  item?: string;
+}
+
+export interface BreadcrumbSchema {
+  '@context': 'https://schema.org';
+  '@type': 'BreadcrumbList';
+  itemListElement: BreadcrumbListItemSchema[];
+}
+
 export interface SeoConfig {
   title: string;
   description: string;
@@ -139,23 +152,112 @@ export class SeoService {
    * Set JSON-LD structured data for the page
    */
   setJsonLd(data: Record<string, unknown>): void {
-    const existingScript = this.document.getElementById('seo-json-ld');
-    if (existingScript) {
-      existingScript.remove();
-    }
-
-    const script = this.document.createElement('script');
-    script.type = 'application/ld+json';
-    script.id = 'seo-json-ld';
-    script.text = JSON.stringify(data);
-    this.document.head.appendChild(script);
+    this.injectJsonLdScript('seo-json-ld', data);
   }
 
   /**
    * Remove JSON-LD script tag
    */
   removeJsonLd(): void {
-    const script = this.document.getElementById('seo-json-ld');
+    this.removeJsonLdScript('seo-json-ld');
+  }
+
+  /**
+   * Set BreadcrumbList JSON-LD structured data in document <head>
+   */
+  setBreadcrumbJsonLd(schema: BreadcrumbSchema): void {
+    this.injectJsonLdScript('seo-breadcrumb-json-ld', schema);
+  }
+
+  /**
+   * Remove BreadcrumbList JSON-LD script tag from document <head>
+   */
+  removeBreadcrumbJsonLd(): void {
+    this.removeJsonLdScript('seo-breadcrumb-json-ld');
+  }
+
+  /**
+   * Set FAQPage JSON-LD structured data in document <head>.
+   * Accepts a JSON object, a raw JSON string, or a CMS <script type="application/ld+json">...</script> string.
+   */
+  setFaqJsonLd(faqSchema: string | Record<string, unknown> | null | undefined): void {
+    const parsed = this.parseJsonLdInput(faqSchema);
+    if (!parsed) {
+      this.removeFaqJsonLd();
+      return;
+    }
+
+    this.injectJsonLdScript('seo-faq-json-ld', parsed);
+  }
+
+  /**
+   * Remove FAQPage JSON-LD script tag from document <head>
+   */
+  removeFaqJsonLd(): void {
+    this.removeJsonLdScript('seo-faq-json-ld');
+  }
+
+  /**
+   * Parse raw JSON-LD input (object, JSON string, or <script type="application/ld+json"> wrapper)
+   */
+  private parseJsonLdInput(
+    raw: string | Record<string, unknown> | null | undefined,
+  ): object | null {
+    if (!raw) {
+      return null;
+    }
+
+    if (typeof raw === 'object') {
+      return raw;
+    }
+
+    let cleaned = raw.trim();
+    if (!cleaned) {
+      return null;
+    }
+
+    const scriptMatch = cleaned.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i);
+    if (scriptMatch) {
+      cleaned = scriptMatch[1].trim();
+    }
+
+    if (!cleaned) {
+      return null;
+    }
+
+    try {
+      const parsed: unknown = JSON.parse(cleaned);
+      if (parsed && typeof parsed === 'object') {
+        return parsed;
+      }
+    } catch {
+      return null;
+    }
+
+    return null;
+  }
+
+  /**
+   * Create or replace a JSON-LD <script> element in document <head>
+   */
+  private injectJsonLdScript(id: string, data: object): void {
+    const existingScript = this.document.getElementById(id);
+    if (existingScript) {
+      existingScript.remove();
+    }
+
+    const script = this.document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = id;
+    script.text = JSON.stringify(data).replace(/</g, '\\u003c');
+    this.document.head.appendChild(script);
+  }
+
+  /**
+   * Remove a JSON-LD <script> element by ID from document <head>
+   */
+  private removeJsonLdScript(id: string): void {
+    const script = this.document.getElementById(id);
     if (script) {
       script.remove();
     }

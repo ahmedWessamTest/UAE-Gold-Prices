@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Select } from 'primeng/select';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { ApiService } from '../../core/services/api-service';
+import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
 import { SeoService } from '../../core/services/seo.service';
@@ -11,7 +12,6 @@ import { HomeBlogs } from '../home/home-blogs/home-blogs';
 import { LatestBlog } from '../../core/models/home.model';
 import { BlogsResponse } from '../../core/models/blogs.model';
 import { MenuItem } from 'primeng/api';
-import { BreadcrumbModule } from 'primeng/breadcrumb';
 
 const METALS_CALC_STORAGE_KEY = 'metals_calculator_result';
 
@@ -64,7 +64,7 @@ interface RateLimitError {
 
 @Component({
   selector: 'app-metals-calculator',
-  imports: [HeroSection, SectionTitle, FormsModule, Select, HomeBlogs, BreadcrumbModule],
+  imports: [HeroSection, SectionTitle, FormsModule, Select, HomeBlogs, Breadcrumb],
   templateUrl: './metals-calculator.html',
   styleUrl: './metals-calculator.css',
 })
@@ -182,7 +182,6 @@ export class MetalsCalculator implements OnInit {
     this.updateBreadcrumbs();
   }
 
-  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
   breadcrumbItems = signal<MenuItem[]>([]);
 
   private updateBreadcrumbs(): void {
@@ -202,7 +201,7 @@ export class MetalsCalculator implements OnInit {
       ogType: 'website',
     });
 
-    // WebApplication, Breadcrumb & FAQ Schema
+    // WebApplication & FAQ Schema (BreadcrumbList schema is managed by app-breadcrumb)
     this.seoService.setJsonLd({
       '@context': 'https://schema.org',
       '@graph': [
@@ -213,23 +212,6 @@ export class MetalsCalculator implements OnInit {
           'description': description,
           'applicationCategory': 'FinanceApplication',
           'operatingSystem': 'All'
-        },
-        {
-          '@type': 'BreadcrumbList',
-          'itemListElement': [
-            {
-              '@type': 'ListItem',
-              'position': 1,
-              'name': 'الرئيسية',
-              'item': siteUrl
-            },
-            {
-              '@type': 'ListItem',
-              'position': 2,
-              'name': 'حاسبة المعادن',
-              'item': pageUrl
-            }
-          ]
         },
         {
           '@type': 'FAQPage',

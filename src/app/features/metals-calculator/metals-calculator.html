@@ -3,9 +3,7 @@
     [subtitle]=" 'احسب قيمة المعادن بسهولة ودقة من خلال حاسبة تعتمد على الأسعار المباشرة وتحديثات السوق المستمرة.'"
     [backgroundImage]="'/images/hero/calc.webp'">
     <!-- Breadcrumb Navigation on Hero -->
-    <div breadcrumb class="hero-breadcrumb" dir="rtl">
-        <p-breadcrumb [model]="breadcrumbItems()" [home]="homeItem"></p-breadcrumb>
-    </div>
+    <app-breadcrumb breadcrumb [items]="breadcrumbItems()" />
 </app-hero-section>
 <!-- What is Gold Calculator Section -->
 <section class="what-is-calculator py-16 md:py-24 bg-white">

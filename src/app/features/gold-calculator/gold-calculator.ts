@@ -5,9 +5,9 @@ import { Select } from 'primeng/select';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
+import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { MenuItem } from 'primeng/api';
-import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { HomeBlogs } from '../home/home-blogs/home-blogs';
 import { LatestBlog } from '../../core/models/home.model';
 import { BlogsResponse } from '../../core/models/blogs.model';
@@ -52,7 +52,7 @@ interface RateLimitError {
 
 @Component({
   selector: 'app-gold-calculator',
-  imports: [HeroSection, FormsModule, Select, HomeBlogs, BreadcrumbModule],
+  imports: [HeroSection, FormsModule, Select, HomeBlogs, Breadcrumb],
   templateUrl: './gold-calculator.html',
   styleUrl: './gold-calculator.css',
 })
@@ -157,7 +157,6 @@ export class GoldCalculator implements OnInit {
     this.updateBreadcrumbs();
   }
 
-  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
   breadcrumbItems = signal<MenuItem[]>([]);
 
   private updateBreadcrumbs(): void {
@@ -177,7 +176,7 @@ export class GoldCalculator implements OnInit {
       ogType: 'website',
     });
 
-    // WebApplication, Breadcrumb & FAQ Schema
+    // WebApplication & FAQ Schema (BreadcrumbList schema is managed by app-breadcrumb)
     this.seoService.setJsonLd({
       '@context': 'https://schema.org',
       '@graph': [
@@ -193,23 +192,6 @@ export class GoldCalculator implements OnInit {
             'price': '0',
             'priceCurrency': 'AED'
           }
-        },
-        {
-          '@type': 'BreadcrumbList',
-          'itemListElement': [
-            {
-              '@type': 'ListItem',
-              'position': 1,
-              'name': 'الرئيسية',
-              'item': siteUrl
-            },
-            {
-              '@type': 'ListItem',
-              'position': 2,
-              'name': 'حاسبة الذهب',
-              'item': pageUrl
-            }
-          ]
         },
         {
           '@type': 'FAQPage',

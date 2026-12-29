@@ -27,7 +27,9 @@ describe('BlogDet', () => {
     meta_title: 'Meta Title',
     meta_description: 'Meta Description',
     page_schema: null,
-    published_at: '2026-04-14'
+    faq_schema:
+      '<script type="application/ld+json">\r\n{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Q1","acceptedAnswer":{"@type":"Answer","text":"A1"}}]}\r\n</script>',
+    published_at: '2026-04-14',
   };
 
   const mockResponse: BlogDetailsResponse = {
@@ -43,7 +45,12 @@ describe('BlogDet', () => {
     seoServiceMock = {
       updateMetaTags: jasmine.createSpy('updateMetaTags'),
       getSiteUrl: jasmine.createSpy('getSiteUrl').and.returnValue('https://test.com'),
-      setJsonLd: jasmine.createSpy('setJsonLd')
+      setJsonLd: jasmine.createSpy('setJsonLd'),
+      removeJsonLd: jasmine.createSpy('removeJsonLd'),
+      setBreadcrumbJsonLd: jasmine.createSpy('setBreadcrumbJsonLd'),
+      removeBreadcrumbJsonLd: jasmine.createSpy('removeBreadcrumbJsonLd'),
+      setFaqJsonLd: jasmine.createSpy('setFaqJsonLd'),
+      removeFaqJsonLd: jasmine.createSpy('removeFaqJsonLd'),
     };
 
     await TestBed.configureTestingModule({
@@ -70,9 +77,37 @@ describe('BlogDet', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize breadcrumb with home item', () => {
-    expect(component.homeItem).toBeDefined();
-    expect(component.homeItem.icon).toBe('pi pi-home');
+  it('should inject breadcrumb schema via SeoService', () => {
+    expect(seoServiceMock.setBreadcrumbJsonLd).toHaveBeenCalled();
+  });
+
+  it('should pass dynamic blog faq_schema to SeoService', () => {
+    expect(seoServiceMock.setFaqJsonLd).toHaveBeenCalledWith(mockBlog.faq_schema);
+  });
+
+  it('should inject WebPage and Article JSON-LD linked to site @ids', () => {
+    expect(seoServiceMock.setJsonLd).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        '@context': 'https://schema.org',
+        '@graph': jasmine.arrayContaining([
+          jasmine.objectContaining({
+            '@type': 'WebPage',
+            '@id': 'https://test.com/blog/test-blog#webpage',
+            isPartOf: { '@id': 'https://test.com/#website' },
+          }),
+          jasmine.objectContaining({
+            '@type': 'Article',
+            '@id': 'https://test.com/blog/test-blog#article',
+            url: 'https://test.com/blog/test-blog',
+            headline: 'Test Blog Title',
+            mainEntityOfPage: { '@id': 'https://test.com/blog/test-blog#webpage' },
+            author: { '@id': 'https://test.com/#organization' },
+            publisher: { '@id': 'https://test.com/#organization' },
+            image: { '@type': 'ImageObject', url: 'https://test.com/test.jpg' },
+          }),
+        ]),
+      }),
+    );
   });
 
   it('should generate correct breadcrumb items after loading blog', () => {

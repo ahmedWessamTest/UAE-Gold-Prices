@@ -20,12 +20,12 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { MenuItem } from 'primeng/api';
-import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { COUNTRIES, Country } from '../../core/data/countries';
 import { ContactBanner, ContactInfo, ContactPageResponse } from '../../core/models/contact.model';
 import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
+import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
 
@@ -39,7 +39,7 @@ import { SectionTitle } from '../../shared/components/section-title/section-titl
     ButtonModule,
     HeroSection,
     SectionTitle,
-    BreadcrumbModule,
+    Breadcrumb,
   ],
   templateUrl: './contact-us.html',
   styleUrl: './contact-us.css',
@@ -127,7 +127,6 @@ export class ContactUs implements OnInit {
     this.updateBreadcrumbs();
   }
 
-  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
   breadcrumbItems = signal<MenuItem[]>([]);
 
   private updateBreadcrumbs(): void {
@@ -149,29 +148,7 @@ export class ContactUs implements OnInit {
       ogType: 'website',
     });
 
-    // Breadcrumb Schema
-    this.seoService.setJsonLd({
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'الرئيسية',
-              item: siteUrl,
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'اتصل بنا',
-              item: pageUrl,
-            },
-          ],
-        },
-      ],
-    });
+    this.seoService.removeJsonLd();
   }
 
   loadBannerData(): void {

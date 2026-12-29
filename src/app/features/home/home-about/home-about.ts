@@ -21,30 +21,15 @@ export class HomeAbout implements OnInit {
   // Contact info signal
   contactInfo = signal<ContactInfo | null>(null);
 
-  // Computed signal that returns the first non-null URL as fallback
-  fallbackUrl = computed(() => {
-    const info = this.contactInfo();
-    if (!info) return '#';
+  // Social media URLs (no fallback)
+  facebookUrl = computed(() => this.contactInfo()?.facebook_url?.trim() || null);
+  instagramUrl = computed(() => this.contactInfo()?.instagram_url?.trim() || null);
+  twitterUrl = computed(() => this.contactInfo()?.twitter_url?.trim() || null);
+  tiktokUrl = computed(() => this.contactInfo()?.tiktok_url?.trim() || null);
 
-    return (
-      info.facebook_url ??
-      info.instagram_url ??
-      info.twitter_url ??
-      info.tiktok_url ??
-      info.linkedin_url ??
-      info.youtube_url ??
-      info.whatsapp_number ??
-      info.telegram_url ??
-      info.snapchat_url ??
-      '#'
-    );
-  });
-
-  // Social media URLs with fallback
-  facebookUrl = computed(() => this.contactInfo()?.facebook_url ?? this.fallbackUrl());
-  instagramUrl = computed(() => this.contactInfo()?.instagram_url ?? this.fallbackUrl());
-  twitterUrl = computed(() => this.contactInfo()?.twitter_url ?? this.fallbackUrl());
-  tiktokUrl = computed(() => this.contactInfo()?.tiktok_url ?? this.fallbackUrl());
+  hasAnySocialLink = computed(
+    () => !!(this.facebookUrl() || this.tiktokUrl() || this.instagramUrl() || this.twitterUrl()),
+  );
 
   ngOnInit(): void {
     this.fetchContactInfo();

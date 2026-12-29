@@ -172,39 +172,8 @@ export class Home implements OnInit, OnDestroy {
       ogType: 'website'
     });
 
-    // WebSite & Organization Schema
-    this.seoService.setJsonLd({
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'WebSite',
-          '@id': `${this.seoService.getSiteUrl()}/#website`,
-          'url': this.seoService.getSiteUrl(),
-          'name': 'UAE Gold Prices',
-          'description': description,
-          'publisher': {
-            '@id': `${this.seoService.getSiteUrl()}/#organization`
-          },
-          'inLanguage': 'ar-AE'
-        },
-        {
-          '@type': 'Organization',
-          '@id': `${this.seoService.getSiteUrl()}/#organization`,
-          'name': 'UAE Gold Prices',
-          'url': this.seoService.getSiteUrl(),
-          'logo': {
-            '@type': 'ImageObject',
-            'url': `${this.seoService.getSiteUrl()}/images/logo/logo.webp`,
-            'width': '192',
-            'height': '192'
-          },
-          'sameAs': [
-            'https://facebook.com/uaegoldprices',
-            'https://twitter.com/uaegoldprices'
-          ]
-        }
-      ]
-    });
+    // WebSite & Organization schema is defined globally in index.html; clear any page-specific JSON-LD
+    this.seoService.removeJsonLd();
   }
 
   ngOnDestroy(): void {}

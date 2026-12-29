@@ -3,9 +3,7 @@
   [subtitle]="bannerSection()?.text ?? 'من تحديثات الأسعار اليومية إلى المقالات المتخصصة حول أسواق المعادن، نحن على بُعد رسالة واحدة فقط.'"
   [backgroundImage]="bannerSection()?.main_image ?? ''">
   <!-- Breadcrumb Navigation on Hero -->
-  <div breadcrumb class="hero-breadcrumb" dir="rtl">
-    <p-breadcrumb [model]="breadcrumbItems()" [home]="homeItem"></p-breadcrumb>
-  </div>
+  <app-breadcrumb breadcrumb [items]="breadcrumbItems()" />
 </app-hero-section>
 
 <!-- Contact Section -->

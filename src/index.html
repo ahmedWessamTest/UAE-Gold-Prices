@@ -82,42 +82,56 @@
   <!-- Prefetch home API for faster initial data -->
   <link rel="prefetch" href="https://dashboard.goldpriceinemirates.com/api/home" as="fetch" crossorigin />
 
-  <!-- Structured Data - Organization -->
+  <!-- Structured Data - Organization & WebSite -->
   <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "أسعار الذهب في الإمارات - UAE Gold Prices",
-        "alternateName": "UAE Gold Prices",
-        "url": "https://goldpriceinemirates.com",
-        "logo": "https://goldpriceinemirates.com/images/logo/logo.webp",
-        "description": "موقع متخصص في عرض أسعار الذهب اليومية في الإمارات العربية المتحدة مع حاسبات الذهب والعملات",
-        "sameAs": [],
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "contactType": "customer service",
-          "areaServed": "AE",
-          "availableLanguage": ["Arabic", "English"]
-        }
-      }
-    </script>
-
-  <!-- Structured Data - WebSite -->
-  <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "أسعار الذهب في الإمارات",
-        "alternateName": "UAE Gold Prices",
-        "url": "https://goldpriceinemirates.com",
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": {
-            "@type": "EntryPoint",
-            "urlTemplate": "https://goldpriceinemirates.com/blogs?search={search_term_string}"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://goldpriceinemirates.com/#organization",
+            "name": "أسعار الذهب في الإمارات - UAE Gold Prices",
+            "alternateName": "UAE Gold Prices",
+            "url": "https://goldpriceinemirates.com",
+            "logo": {
+              "@type": "ImageObject",
+              "@id": "https://goldpriceinemirates.com/#logo",
+              "url": "https://goldpriceinemirates.com/images/logo/logo.webp",
+              "contentUrl": "https://goldpriceinemirates.com/images/logo/logo.webp",
+              "caption": "أسعار الذهب في الإمارات - UAE Gold Prices"
+            },
+            "image": {
+              "@id": "https://goldpriceinemirates.com/#logo"
+            },
+            "description": "موقع متخصص في عرض أسعار الذهب اليومية في الإمارات العربية المتحدة مع حاسبات الذهب والعملات",
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "customer service",
+              "areaServed": "AE",
+              "availableLanguage": ["Arabic", "English"]
+            }
           },
-          "query-input": "required name=search_term_string"
-        }
+          {
+            "@type": "WebSite",
+            "@id": "https://goldpriceinemirates.com/#website",
+            "url": "https://goldpriceinemirates.com",
+            "name": "أسعار الذهب في الإمارات",
+            "alternateName": "UAE Gold Prices",
+            "description": "تابع أسعار الذهب اليومية في الإمارات العربية المتحدة. احصل على أحدث أسعار الذهب بجميع العيارات مع حاسبة الذهب وتحويل العملات.",
+            "publisher": {
+              "@id": "https://goldpriceinemirates.com/#organization"
+            },
+            "inLanguage": "ar-AE",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://goldpriceinemirates.com/blogs?search={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
       }
     </script>
 </head>

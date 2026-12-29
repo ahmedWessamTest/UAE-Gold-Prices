@@ -19,16 +19,16 @@ import {
 } from '../../core/models/department.model';
 import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
+import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { Pagination } from '../../shared/components/pagination/pagination';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
 import { MenuItem } from 'primeng/api';
-import { BreadcrumbModule } from 'primeng/breadcrumb';
 
 @Component({
   selector: 'app-department',
   standalone: true,
-  imports: [HeroSection, SectionTitle, RouterLink, Pagination, FormsModule, BreadcrumbModule],
+  imports: [HeroSection, SectionTitle, RouterLink, Pagination, FormsModule, Breadcrumb],
   templateUrl: './department.html',
   styleUrl: './department.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,7 +59,6 @@ export class Department {
 
   // Breadcrumb
   breadcrumbItems = signal<MenuItem[]>([]);
-  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
 
   // Search
   searchInput = signal(''); // What user types in input
@@ -222,26 +221,7 @@ export class Department {
       ogImage: department.banner_image,
     });
 
-    // Breadcrumb Schema
-    const siteUrl = this.seoService.getSiteUrl();
-    this.seoService.setJsonLd({
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'الرئيسية',
-          item: siteUrl,
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: department.name,
-          item: `${siteUrl}/department/${department.slug}`,
-        },
-      ],
-    });
+    this.seoService.removeJsonLd();
   }
 
   private updateBreadcrumbs(department: DepartmentModel): void {

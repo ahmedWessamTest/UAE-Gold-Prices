@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -17,8 +18,8 @@ import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { BlogDetail, BlogDetailsResponse, RelatedBlog } from '../../core/models/blog-details.model';
 import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
-import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { MenuItem } from 'primeng/api';
+import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
 import { SafeHtmlPipe } from '../../shared/pipes/safe-html.pipe';
 
@@ -33,7 +34,7 @@ interface Section {
 @Component({
   selector: 'app-blog-det',
   standalone: true,
-  imports: [SafeHtmlPipe, RouterLink, BreadcrumbModule, HeroSection],
+  imports: [SafeHtmlPipe, RouterLink, Breadcrumb, HeroSection],
   templateUrl: './blog-det.html',
   styleUrl: './blog-det.css',
   encapsulation: ViewEncapsulation.None,
@@ -46,6 +47,7 @@ export class BlogDet {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly ngZone = inject(NgZone);
   private readonly seoService = inject(SeoService);
+  private readonly destroyRef = inject(DestroyRef);
 
   isBrowser = isPlatformBrowser(this.platformId);
 
@@ -59,7 +61,6 @@ export class BlogDet {
 
   // Breadcrumb items
   breadcrumbItems = signal<MenuItem[]>([]);
-  homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
 
   hasBlog = computed(() => !!this.blog());
 
@@ -202,6 +203,11 @@ export class BlogDet {
         }, 100);
       }
     });
+
+    this.destroyRef.onDestroy(() => {
+      this.seoService.removeJsonLd();
+      this.seoService.removeFaqJsonLd();
+    });
   }
 
   // ===== API CALL =====
@@ -216,10 +222,16 @@ export class BlogDet {
           this.relatedBlogs.set(response.related_blogs ?? []);
           this.setSeoTags(response.blog);
           this.updateBreadcrumbs(response.blog);
+        } else {
+          this.blog.set(null);
+          this.seoService.removeJsonLd();
+          this.seoService.removeFaqJsonLd();
         }
         this.isLoading.set(false);
       },
       error: () => {
+        this.seoService.removeJsonLd();
+        this.seoService.removeFaqJsonLd();
         this.isLoading.set(false);
       },
     });
@@ -322,6 +334,34 @@ export class BlogDet {
     this.breadcrumbItems.set([{ label: 'المقالات', routerLink: '/blogs' }, { label: blog.title }]);
   }
 
+  private resolveAbsoluteImageUrl(blog: BlogDetail, siteUrl: string): string {
+    let rawImage: string | undefined;
+
+    if (typeof blog.main_image === 'string' && blog.main_image.trim()) {
+      rawImage = blog.main_image;
+    } else if (typeof blog.banner_image === 'string' && blog.banner_image.trim()) {
+      rawImage = blog.banner_image;
+    } else if (Array.isArray(blog.banner_image)) {
+      rawImage = blog.banner_image[2] ?? blog.banner_image[0];
+    } else if (blog.banner_image && typeof blog.banner_image === 'object') {
+      rawImage = blog.banner_image.desktop ?? blog.banner_image.mobile;
+    } else if (blog.image) {
+      rawImage = blog.image.desktop ?? blog.image.mobile;
+    }
+
+    const trimmed = rawImage?.trim();
+    if (!trimmed) {
+      return `${siteUrl}/images/logo/logo.webp`;
+    }
+
+    if (/^https?:\/\//i.test(trimmed)) {
+      return trimmed;
+    }
+
+    const normalizedPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return `${siteUrl}${normalizedPath}`;
+  }
+
   private setSeoTags(blog: BlogDetail): void {
     const stripHtml = (html: string): string => {
       return html.replace(/<[^>]*>/g, '').trim();
@@ -333,69 +373,54 @@ export class BlogDet {
         ? stripHtml(blog.small_text).substring(0, 160)
         : stripHtml(blog.text ?? '').substring(0, 160));
 
-    const image =
-      typeof blog.main_image === 'string'
-        ? blog.main_image
-        : Array.isArray(blog.main_image)
-          ? blog.main_image[0]
-          : undefined;
-
-    const title = blog.meta_title ?? blog.title;
-    const siteUrl = this.seoService.getSiteUrl();
+    const metaTitle = blog.meta_title ?? blog.title;
+    const siteUrl = this.seoService.getSiteUrl().replace(/\/+$/, '');
     const pageUrl = `${siteUrl}/blog/${blog.slug}`;
+    const image = this.resolveAbsoluteImageUrl(blog, siteUrl);
+    const publishedAt = blog.published_at?.trim() || undefined;
 
     this.seoService.updateMetaTags({
-      title: title,
+      title: metaTitle,
       description: description + (blog.meta_description ? '' : '...'),
       keywords: `${blog.title}, دبي, الذهب في الإمارات, ${blog.small_text ?? ''}`,
       canonicalUrl: pageUrl,
       ogType: 'article',
       ogImage: image,
       author: 'UAE Gold Prices',
+      publishedTime: publishedAt,
     });
 
-    // Article & Breadcrumb Schema
+    // WebPage & Article Schema (Organization & WebSite are in index.html; BreadcrumbList is in app-breadcrumb)
     this.seoService.setJsonLd({
       '@context': 'https://schema.org',
       '@graph': [
         {
-          '@type': 'Article',
-          '@id': `${pageUrl}/#article`,
-          isPartOf: { '@id': `${pageUrl}/#webpage` },
-          author: { '@id': `${siteUrl}/#organization` },
-          headline: title,
-          datePublished: blog.published_at,
-          mainEntityOfPage: { '@id': `${pageUrl}/#webpage` },
-          image: image ? { '@type': 'ImageObject', url: image } : undefined,
+          '@type': 'WebPage',
+          '@id': `${pageUrl}#webpage`,
+          url: pageUrl,
+          name: metaTitle,
           description: description,
-          publisher: { '@id': `${siteUrl}/#organization` },
+          isPartOf: { '@id': `${siteUrl}/#website` },
           inLanguage: 'ar-AE',
         },
         {
-          '@type': 'BreadcrumbList',
-          '@id': `${pageUrl}/#breadcrumb`,
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'الرئيسية',
-              item: siteUrl,
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'المقالات',
-              item: `${siteUrl}/blogs`,
-            },
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: blog.title,
-              item: pageUrl,
-            },
-          ],
+          '@type': 'Article',
+          '@id': `${pageUrl}#article`,
+          url: pageUrl,
+          isPartOf: { '@id': `${pageUrl}#webpage` },
+          mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+          author: { '@id': `${siteUrl}/#organization` },
+          publisher: { '@id': `${siteUrl}/#organization` },
+          headline: blog.title,
+          ...(publishedAt ? { datePublished: publishedAt } : {}),
+          image: { '@type': 'ImageObject', url: image },
+          description: description,
+          inLanguage: 'ar-AE',
         },
       ],
     });
+
+    // Dynamic FAQPage Schema from blog API data
+    this.seoService.setFaqJsonLd(blog.faq_schema);
   }
 }

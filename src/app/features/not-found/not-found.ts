@@ -17,6 +17,8 @@ export class NotFound implements OnInit {
   ngOnInit(): void {
     this.responseStatusService.setNotFound();
     this.seoService.removeJsonLd();
+    this.seoService.removeBreadcrumbJsonLd();
+    this.seoService.removeFaqJsonLd();
     this.seoService.updateMetaTags({
       title: 'الصفحة غير موجودة - 404',
       description: 'عذراً، الصفحة التي تبحث عنها غير موجودة أو تم نقلها.',
