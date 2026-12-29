@@ -9,6 +9,8 @@ export interface SeoConfig {
   ogImage?: string;
   ogType?: 'website' | 'article';
   canonicalUrl?: string;
+  prevUrl?: string | null;
+  nextUrl?: string | null;
   noIndex?: boolean;
   author?: string;
   publishedTime?: string;
@@ -82,6 +84,55 @@ export class SeoService {
 
     // Update canonical URL
     this.updateCanonicalUrl(canonicalUrl);
+
+    // Update or clear pagination prev/next links in <head>
+    if (config.prevUrl !== undefined || config.nextUrl !== undefined) {
+      this.updatePaginationLinks(config.prevUrl ?? null, config.nextUrl ?? null);
+    } else {
+      this.clearPaginationLinks();
+    }
+  }
+
+  /**
+   * Update <link rel="prev"> and <link rel="next"> in document <head> for paginated pages
+   */
+  updatePaginationLinks(prevUrl: string | null, nextUrl: string | null): void {
+    this.setHeadLink('prev', prevUrl);
+    this.setHeadLink('next', nextUrl);
+  }
+
+  /**
+   * Remove pagination <link rel="prev"> and <link rel="next"> from document <head>
+   */
+  clearPaginationLinks(): void {
+    this.setHeadLink('prev', null);
+    this.setHeadLink('next', null);
+  }
+
+  /**
+   * Helper to build absolute paginated URL (omits ?page=1 for clean canonical page 1)
+   */
+  buildPaginatedUrl(
+    basePath: string,
+    page: number,
+    extraQueryParams?: Record<string, string | number | null | undefined>,
+  ): string {
+    const normalizedPath = basePath.startsWith('/') ? basePath : `/${basePath}`;
+    const url = new URL(`${this.siteUrl}${normalizedPath}`);
+
+    if (extraQueryParams) {
+      for (const [key, value] of Object.entries(extraQueryParams)) {
+        if (key !== 'page' && value !== null && value !== undefined && `${value}`.trim() !== '') {
+          url.searchParams.set(key, String(value));
+        }
+      }
+    }
+
+    if (page > 1) {
+      url.searchParams.set('page', String(page));
+    }
+
+    return url.toString();
   }
 
   /**
@@ -127,15 +178,29 @@ export class SeoService {
    * Update canonical URL link element
    */
   private updateCanonicalUrl(url: string): void {
-    let link: HTMLLinkElement | null = this.document.querySelector('link[rel="canonical"]');
+    this.setHeadLink('canonical', url);
+  }
+
+  /**
+   * Create, update, or remove a <link rel="..."> element in document <head>
+   */
+  private setHeadLink(rel: 'canonical' | 'prev' | 'next', href: string | null): void {
+    let link: HTMLLinkElement | null = this.document.querySelector(`link[rel="${rel}"]`);
+
+    if (!href) {
+      if (link) {
+        link.remove();
+      }
+      return;
+    }
 
     if (!link) {
       link = this.document.createElement('link');
-      link.setAttribute('rel', 'canonical');
+      link.setAttribute('rel', rel);
       this.document.head.appendChild(link);
     }
 
-    link.setAttribute('href', url);
+    link.setAttribute('href', href);
   }
 
   /**

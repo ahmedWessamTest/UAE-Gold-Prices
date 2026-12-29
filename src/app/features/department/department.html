@@ -132,17 +132,18 @@
       </div>
     }
 
-    <!-- PrimeNG Pagination -->
+    <!-- Accessible SEO Pagination -->
     @if (totalRecords() > perPage()) {
       <div class="pagination-wrapper flex justify-center mt-12">
-        <p-paginator
-          [first]="first()"
-          [rows]="perPage()"
+        <app-pagination
+          [currentPage]="currentPage()"
           [totalRecords]="totalRecords()"
-          (onPageChange)="onPageChange($event)"
-          [showFirstLastIcon]="true"
-          styleClass="custom-paginator">
-        </p-paginator>
+          [perPage]="perPage()"
+          [lastPage]="lastPage()"
+          [basePath]="basePath()"
+          [queryParams]="paginationQueryParams()"
+          [ariaLabel]="'التنقل بين صفحات قسم ' + departmentName()"
+        />
       </div>
     }
   </div>

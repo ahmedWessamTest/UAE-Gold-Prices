@@ -2,19 +2,21 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   HostListener,
   inject,
   OnInit,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { PaginatorModule, PaginatorState } from 'primeng/paginator';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
 import { BlogItem, BlogsBannerSection, BlogsResponse } from '../../core/models/blogs.model';
 import { ApiService } from '../../core/services/api-service';
 import { SeoService } from '../../core/services/seo.service';
 import { HeroSection } from '../../shared/components/hero-section/hero-section';
+import { Pagination } from '../../shared/components/pagination/pagination';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
 import { BlogSearchPipe } from '../../shared/pipes/blog-search.pipe';
 import { MenuItem } from 'primeng/api';
@@ -26,7 +28,7 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
     HeroSection,
     SectionTitle,
     RouterLink,
-    PaginatorModule,
+    Pagination,
     FormsModule,
     BlogSearchPipe,
     BreadcrumbModule,
@@ -39,6 +41,8 @@ export class Blogs implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly seoService = inject(SeoService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   // Data signals
   blogs = signal<BlogItem[]>([]);
@@ -102,12 +106,16 @@ export class Blogs implements OnInit {
   perPage = signal(9);
   totalRecords = signal(0);
   lastPage = signal(1);
-  first = signal(0);
 
   ngOnInit(): void {
-    this.loadBlogs(1);
-    this.setSeoTags();
     this.updateBreadcrumbs();
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const rawPage = Number(params.get('page'));
+      const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+      this.currentPage.set(page);
+      this.setSeoTags(page, this.lastPage());
+      this.loadBlogs(page);
+    });
   }
 
   homeItem: MenuItem = { label: 'الرئيسية', routerLink: '/' };
@@ -117,14 +125,22 @@ export class Blogs implements OnInit {
     this.breadcrumbItems.set([{ label: 'المدونة' }]);
   }
 
-  private setSeoTags(): void {
+  private setSeoTags(page = 1, lastPage = 1): void {
+    const baseTitle = 'المدونة - مقالات وأخبار الذهب';
+    const title = page > 1 ? `${baseTitle} - صفحة ${page}` : baseTitle;
+    const canonicalUrl = this.seoService.buildPaginatedUrl('/blogs', page);
+    const prevUrl = page > 1 ? this.seoService.buildPaginatedUrl('/blogs', page - 1) : null;
+    const nextUrl = page < lastPage ? this.seoService.buildPaginatedUrl('/blogs', page + 1) : null;
+
     this.seoService.updateMetaTags({
-      title: 'المدونة - مقالات وأخبار الذهب',
+      title,
       description:
         'اقرأ أحدث المقالات والأخبار عن أسعار الذهب في الإمارات، نصائح الاستثمار في الذهب، تحليلات السوق، وتوقعات أسعار الذهب. مدونة متخصصة في عالم الذهب والمجوهرات.',
       keywords:
         'مقالات الذهب, أخبار الذهب, مدونة أسعار الذهب, تحليل سوق الذهب, استثمار الذهب, gold news UAE, gold blog',
-      canonicalUrl: `${this.seoService.getSiteUrl()}/blogs`,
+      canonicalUrl,
+      prevUrl,
+      nextUrl,
       ogType: 'website',
     });
   }
@@ -144,7 +160,7 @@ export class Blogs implements OnInit {
           this.currentPage.set(response.blogs.current_page);
           this.perPage.set(response.blogs.per_page);
           this.lastPage.set(response.blogs.last_page);
-          this.first.set((response.blogs.current_page - 1) * response.blogs.per_page);
+          this.setSeoTags(response.blogs.current_page, response.blogs.last_page);
         }
         this.isLoading.set(false);
       },
@@ -152,12 +168,6 @@ export class Blogs implements OnInit {
         this.isLoading.set(false);
       },
     });
-  }
-
-  onPageChange(event: PaginatorState): void {
-    const page = Math.floor((event.first ?? 0) / (event.rows ?? this.perPage())) + 1;
-    this.first.set(event.first ?? 0);
-    this.loadBlogs(page);
   }
 
   selectDepartment(department: string): void {

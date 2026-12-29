@@ -308,10 +308,6 @@ export class BlogDet {
     return currentIndex >= 0 && currentIndex === index;
   }
 
-  navigateToRelatedBlog(blog: RelatedBlog): void {
-    this.router.navigate(['/blog', blog.slug]);
-  }
-
   getResponsiveImage(images?: string[] | null): string {
     if (!images?.length) return '/images/placeholder.png';
     return images[2] ?? images[0];

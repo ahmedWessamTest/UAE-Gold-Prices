@@ -1,0 +1,140 @@
+@if (showPagination()) {
+  <nav [attr.aria-label]="ariaLabel()" dir="rtl" class="pagination-nav">
+    <p class="sr-only" aria-live="polite">
+      صفحة {{ safeCurrentPage() }} من {{ totalPages() }}
+    </p>
+
+    <ul class="pagination-list">
+      <!-- Previous Page Link -->
+      <li class="pagination-item">
+        @if (prevPage(); as prev) {
+          <a
+            [routerLink]="basePath()"
+            [queryParams]="getPageQueryParams(prev)"
+            rel="prev"
+            class="pagination-link pagination-control"
+            [attr.aria-label]="'الصفحة السابقة، صفحة ' + prev"
+          >
+            <svg
+              class="pagination-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+            <span class="sr-only">السابق</span>
+          </a>
+        } @else {
+          <span
+            class="pagination-link pagination-control pagination-disabled"
+            aria-disabled="true"
+            aria-label="الصفحة السابقة غير متاحة"
+          >
+            <svg
+              class="pagination-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </span>
+        }
+      </li>
+
+      <!-- Page Number Links & Ellipses -->
+      @for (item of visibleItems(); track item.id) {
+        <li class="pagination-item">
+          @if (item.type === 'ellipsis') {
+            <span class="pagination-ellipsis" aria-hidden="true">&hellip;</span>
+          } @else if (item.page === safeCurrentPage()) {
+            <span
+              class="pagination-link pagination-current"
+              aria-current="page"
+              [attr.aria-label]="'صفحة ' + item.page + '، الصفحة الحالية'"
+            >
+              {{ item.page }}
+            </span>
+          } @else {
+            <a
+              [routerLink]="basePath()"
+              [queryParams]="getPageQueryParams(item.page)"
+              [attr.rel]="getPageRel(item.page)"
+              class="pagination-link"
+              [attr.aria-label]="'الانتقال إلى صفحة ' + item.page"
+            >
+              {{ item.page }}
+            </a>
+          }
+        </li>
+      }
+
+      <!-- Next Page Link -->
+      <li class="pagination-item">
+        @if (nextPage(); as next) {
+          <a
+            [routerLink]="basePath()"
+            [queryParams]="getPageQueryParams(next)"
+            rel="next"
+            class="pagination-link pagination-control"
+            [attr.aria-label]="'الصفحة التالية، صفحة ' + next"
+          >
+            <svg
+              class="pagination-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+            <span class="sr-only">التالي</span>
+          </a>
+        } @else {
+          <span
+            class="pagination-link pagination-control pagination-disabled"
+            aria-disabled="true"
+            aria-label="الصفحة التالية غير متاحة"
+          >
+            <svg
+              class="pagination-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+          </span>
+        }
+      </li>
+    </ul>
+  </nav>
+}

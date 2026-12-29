@@ -130,54 +130,6 @@
   width: 100%;
 }
 
-/* PrimeNG Paginator Customization */
-:host ::ng-deep .custom-paginator {
-  background: transparent;
-  border: none;
-  padding: 0;
-}
-
-:host ::ng-deep .custom-paginator .p-paginator-element {
-  min-width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  margin: 0 0.25rem;
-  border: 1px solid #e5e5e5;
-  background: #fff;
-  color: #666;
-  transition: all 0.3s ease;
-}
-
-:host ::ng-deep .custom-paginator .p-paginator-element:hover {
-  background: #f5f5f5;
-  border-color: #D0A51A;
-  color: #3C2E00;
-}
-
-:host ::ng-deep .custom-paginator .p-paginator-element.p-highlight {
-  background: #00843D;
-  border-color: #00843D;
-  color: #fff;
-}
-
-:host ::ng-deep .custom-paginator .p-paginator-first,
-:host ::ng-deep .custom-paginator .p-paginator-prev,
-:host ::ng-deep .custom-paginator .p-paginator-next,
-:host ::ng-deep .custom-paginator .p-paginator-last {
-  border-radius: 50%;
-  background: #fff;
-  border: 1px solid #e5e5e5;
-}
-
-:host ::ng-deep .custom-paginator .p-paginator-first:hover,
-:host ::ng-deep .custom-paginator .p-paginator-prev:hover,
-:host ::ng-deep .custom-paginator .p-paginator-next:hover,
-:host ::ng-deep .custom-paginator .p-paginator-last:hover {
-  background: #f5f5f5;
-  border-color: #00843D;
-  color: #00843D;
-}
-
 /* Skeleton Animation */
 @keyframes pulse {
   0%, 100% {

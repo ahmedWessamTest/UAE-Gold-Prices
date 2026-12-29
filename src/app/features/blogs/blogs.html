@@ -258,18 +258,17 @@
       </div>
     }
 
-    <!-- PrimeNG Pagination -->
-    @if (totalRecords() > 0) {
+    <!-- Accessible SEO Pagination -->
+    @if (totalRecords() > perPage()) {
       <div class="pagination-wrapper flex justify-center mt-12">
-        <p-paginator
-          [first]="first()"
-          [rows]="perPage()"
+        <app-pagination
+          [currentPage]="currentPage()"
           [totalRecords]="totalRecords()"
-          (onPageChange)="onPageChange($event)"
-          [showFirstLastIcon]="true"
-          styleClass="custom-paginator"
-        >
-        </p-paginator>
+          [perPage]="perPage()"
+          [lastPage]="lastPage()"
+          basePath="/blogs"
+          ariaLabel="التنقل بين صفحات المدونة"
+        />
       </div>
     }
   </div>

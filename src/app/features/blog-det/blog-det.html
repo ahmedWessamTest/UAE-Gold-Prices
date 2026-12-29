@@ -36,27 +36,27 @@
     <!-- Sidebar - Right Side (First in RTL) -->
     <div class="lg:col-span-1 space-y-8">
       <!-- Table of Contents -->
-      <div class="sidebar-card bg-[#F9F9F9] border-none">
+      <nav class="sidebar-card bg-[#F9F9F9] border-none" aria-label="محتويات المقالة">
         <div class="toc-container">
           <div class="flex flex-col items-start gap-3 mb-6">
             <h2 class="toc-title">محتويات المقالة</h2>
             <div>
-              <img src="/images/underline.webp" alt="frame" class="w-[50px] object-cover" width="100" height="100" />
+              <img src="/images/underline.webp" alt="" aria-hidden="true" class="w-[50px] object-cover" width="100" height="100" />
             </div>
           </div>
 
           <ul class="toc-list">
             @for (section of sections(); track section.id; let i = $index) {
             <li>
-              <button class="toc-item" [class.toc-item-active]="isSectionActive(i)"
+              <button type="button" class="toc-item" [class.toc-item-active]="isSectionActive(i)"
+                [attr.aria-current]="isSectionActive(i) ? 'location' : null"
                 [class.toc-level-2]="section.level === 2" [class.toc-level-3]="section.level === 3"
                 [class.toc-level-4]="section.level === 4" [class.toc-level-5]="section.level === 5"
-                [class.toc-level-6]="section.level === 6" (click)="navigateToSection(i)"
-                (keydown)="navigateToSection(i)">
+                [class.toc-level-6]="section.level === 6" (click)="navigateToSection(i)">
                 <span class="toc-number">{{ i + 1 }}</span>
                 <span class="toc-text" [innerHTML]="section.title | safeHtml"></span>
                 @if (isSectionActive(i)) {
-                <span class="toc-active-bar"></span>
+                <span class="toc-active-bar" aria-hidden="true"></span>
                 }
               </button>
             </li>
@@ -67,7 +67,7 @@
             }
           </ul>
         </div>
-      </div>
+      </nav>
 
       <!-- Ad Section -->
       <div class="ad-section">
@@ -80,14 +80,13 @@
         <div class="flex flex-col items-start gap-3 mb-6">
           <h2 class="toc-title">مقالات مشابهة</h2>
           <div>
-            <img src="/images/underline.webp" alt="frame" class="w-[50px] object-cover" width="100" height="100" />
+            <img src="/images/underline.webp" alt="" aria-hidden="true" class="w-[50px] object-cover" width="100" height="100" />
           </div>
         </div>
 
         <div class="divide-y divide-gray-200">
           @for (related of relatedBlogs(); track related.slug) {
-          <div class="related-blog-card flex gap-4 py-4 cursor-pointer" dir="rtl"
-            (click)="navigateToRelatedBlog(related)">
+          <a [routerLink]="['/blog', related.slug]" class="related-blog-card flex gap-4 py-4 cursor-pointer no-underline" dir="rtl">
             <!-- Image -->
             @if (related.image || related.main_image) {
             <div class="w-28 h-24 flex-shrink-0 overflow-hidden rounded-xl">
@@ -107,12 +106,12 @@
               </h3>
               @if (related.publish_at_ar) {
               <div class="flex items-center gap-2 text-gray-400 text-sm">
-                <img src="/images/calendar-days.webp" alt="calendar" class="w-4 h-4" width="16" height="16" />
+                <img src="/images/calendar-days.webp" alt="" aria-hidden="true" class="w-4 h-4" width="16" height="16" />
                 <span>{{ related.publish_at_ar }}</span>
               </div>
               }
             </div>
-          </div>
+          </a>
           }
         </div>
       </div>
