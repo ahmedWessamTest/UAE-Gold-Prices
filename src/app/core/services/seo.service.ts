@@ -33,7 +33,7 @@ export class SeoService {
    */
   updateMetaTags(config: SeoConfig): void {
     const fullTitle = `${config.title} | ${this.siteName}`;
-    
+
     // Set page title
     this.titleService.setTitle(fullTitle);
 
@@ -41,7 +41,7 @@ export class SeoService {
     this.updateTag('name', 'description', config.description);
     this.updateTag('name', 'keywords', config.keywords ?? this.getDefaultKeywords());
     this.updateTag('name', 'author', config.author ?? 'UAE Gold Prices');
-    
+
     // Robots meta tag
     if (config.noIndex) {
       this.updateTag('name', 'robots', 'noindex, nofollow');
@@ -49,12 +49,14 @@ export class SeoService {
       this.updateTag('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
     }
 
+    const canonicalUrl = config.canonicalUrl ?? this.siteUrl;
+
     // Open Graph tags for social sharing
     this.updateTag('property', 'og:title', fullTitle);
     this.updateTag('property', 'og:description', config.description);
     this.updateTag('property', 'og:image', config.ogImage ?? this.defaultImage);
     this.updateTag('property', 'og:type', config.ogType ?? 'website');
-    this.updateTag('property', 'og:url', config.canonicalUrl ?? this.siteUrl);
+    this.updateTag('property', 'og:url', canonicalUrl);
     this.updateTag('property', 'og:site_name', this.siteName);
     this.updateTag('property', 'og:locale', 'ar_AE');
     this.updateTag('property', 'og:locale:alternate', 'en_AE');
@@ -62,6 +64,7 @@ export class SeoService {
     // Twitter Card tags
     this.updateTag('name', 'twitter:card', 'summary_large_image');
     this.updateTag('name', 'twitter:site', this.twitterHandle);
+    this.updateTag('name', 'twitter:url', canonicalUrl);
     this.updateTag('name', 'twitter:title', fullTitle);
     this.updateTag('name', 'twitter:description', config.description);
     this.updateTag('name', 'twitter:image', config.ogImage ?? this.defaultImage);
@@ -78,13 +81,13 @@ export class SeoService {
     }
 
     // Update canonical URL
-    this.updateCanonicalUrl(config.canonicalUrl ?? this.siteUrl);
+    this.updateCanonicalUrl(canonicalUrl);
   }
 
   /**
    * Set JSON-LD structured data for the page
    */
-  setJsonLd(data: any): void {
+  setJsonLd(data: Record<string, unknown>): void {
     const existingScript = this.document.getElementById('seo-json-ld');
     if (existingScript) {
       existingScript.remove();
@@ -112,7 +115,7 @@ export class SeoService {
    */
   private updateTag(attrSelector: 'name' | 'property', name: string, content: string): void {
     const selector = `${attrSelector}="${name}"`;
-    
+
     if (this.meta.getTag(selector)) {
       this.meta.updateTag({ [attrSelector]: name, content });
     } else {
@@ -125,13 +128,13 @@ export class SeoService {
    */
   private updateCanonicalUrl(url: string): void {
     let link: HTMLLinkElement | null = this.document.querySelector('link[rel="canonical"]');
-    
+
     if (!link) {
       link = this.document.createElement('link');
       link.setAttribute('rel', 'canonical');
       this.document.head.appendChild(link);
     }
-    
+
     link.setAttribute('href', url);
   }
 

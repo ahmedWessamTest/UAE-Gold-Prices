@@ -8,6 +8,7 @@ import express from 'express';
 import { join } from 'node:path';
 
 import compression from 'compression';
+import { environment } from './environments/environment';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -21,21 +22,45 @@ const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 // Enable Gzip/Brotli compression
 app.use(compression());
 
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
 
-/**
- * Serve static files from /browser
- */
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const response = await fetch(`${environment.apiUrl}sitemap/urls`);
+    const data = await response.json();
+
+    if (data.status === 'success' && data.urls) {
+      let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+      xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+
+      for (const url of data.urls) {
+        xml += '  <url>\n';
+        xml += `    <loc>${url.loc}</loc>\n`;
+        if (url.lastmod) {
+          xml += `    <lastmod>${url.lastmod}</lastmod>\n`;
+        }
+        if (url.changefreq) {
+          xml += `    <changefreq>${url.changefreq}</changefreq>\n`;
+        }
+        if (url.priority) {
+          xml += `    <priority>${url.priority}</priority>\n`;
+        }
+        xml += '  </url>\n';
+      }
+
+      xml += '</urlset>';
+
+      res.header('Content-Type', 'application/xml');
+      res.send(xml);
+    } else {
+      res.status(500).send('Error generating sitemap');
+    }
+  } catch (error) {
+    console.error('Error fetching sitemap data:', error);
+    res.status(500).send('Error generating sitemap');
+  }
+});
+
+
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
@@ -94,7 +119,6 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
     if (error) {
       throw error;
     }
-
     console.log(`Node Express server listening on http://localhost:${port}`);
   });
 }

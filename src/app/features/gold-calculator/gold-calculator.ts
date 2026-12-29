@@ -167,7 +167,7 @@ export class GoldCalculator implements OnInit {
     const title = 'حاسبة الذهب في الإمارات - حساب سعر الذهب اليوم | UAE Gold Prices';
     const description = 'احسب سعر الذهب اليوم في دبي وأبوظبي بدقة. حاسبة متقدمة لجميع العيارات (24، 22، 21، 18) بالدرهم الإماراتي والدولار. تحديثات لحظية لأسعار سوق الذهب.';
     const siteUrl = this.seoService.getSiteUrl();
-    const pageUrl = `${siteUrl}/gold-calculator`;
+    const pageUrl = `${siteUrl}/gold-price`;
 
     this.seoService.updateMetaTags({
       title: title,
