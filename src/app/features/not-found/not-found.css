@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+.not-found-section {
+  background: linear-gradient(180deg, #fafaf7 0%, #f5f2e8 100%);
+}
+
+.not-found-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 28px,
+    rgba(208, 165, 26, 0.07) 28px,
+    rgba(208, 165, 26, 0.07) 29px
+  );
+  pointer-events: none;
+}
+
+.not-found-code {
+  font-family: 'Markazi Text', serif;
+  font-size: clamp(5.5rem, 16vw, 9rem);
+  background: linear-gradient(135deg, #d0a51a 0%, #9b7708 55%, #00843d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.04em;
+}

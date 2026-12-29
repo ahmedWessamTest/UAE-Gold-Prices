@@ -97,11 +97,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/privacy-policy/privacy-policy').then((m) => m.PrivacyPolicy),
       },
+      {
+        path: '**',
+        loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFound),
+      },
     ],
-  },
-  {
-    path: '**',
-    redirectTo: '',
-    pathMatch: 'full',
   },
 ];

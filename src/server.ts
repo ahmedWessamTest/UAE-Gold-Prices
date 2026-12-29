@@ -13,7 +13,15 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 app.set('trust proxy', 1);
-const angularApp = new AngularNodeAppEngine({ allowedHosts: ['goldpriceinemirates.com'] });
+
+const allowedHosts = process.env['pm_id']
+  ? ['goldpriceinemirates.com']
+  : ['goldpriceinemirates.com', 'localhost'];
+
+const angularApp = new AngularNodeAppEngine({
+  allowedHosts,
+  trustProxyHeaders: true,
+});
 
 // Cache for SSR responses
 const ssrCache = new Map<string, { body: string; headers: Headers; timestamp: number }>();
@@ -91,10 +99,12 @@ app.use((req, res, next) => {
       if (response) {
         res.set('X-SSR-Cache', 'MISS');
 
-        // Clone response to read body for cache
-        const clone = response.clone();
-        const body = await clone.text();
-        ssrCache.set(url, { body, headers: response.headers, timestamp: Date.now() });
+        if (response.ok) {
+          // Clone response to read body for cache (only cache successful responses)
+          const clone = response.clone();
+          const body = await clone.text();
+          ssrCache.set(url, { body, headers: response.headers, timestamp: Date.now() });
+        }
 
         await writeResponseToNodeResponse(response, res);
       } else {
@@ -124,27 +134,3 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
  * Request handler used by the Angular CLI (for dev-server and during build) or Firebase Cloud Functions.
  */
 export const reqHandler = createNodeRequestHandler(app);
-
-// import { AngularAppEngine, createRequestHandler } from '@angular/ssr'
-// import { getContext } from '@netlify/angular-runtime/context.mjs'
-
-// const angularAppEngine = new AngularAppEngine()
-
-// export async function netlifyAppEngineHandler(request: Request): Promise<Response> {
-//   const context = getContext()
-
-//   // Example API endpoints can be defined here.
-//   // Uncomment and define endpoints as necessary.
-//   // const pathname = new URL(request.url).pathname;
-//   // if (pathname === '/api/hello') {
-//   //   return Response.json({ message: 'Hello from the API' });
-//   // }
-
-//   const result = await angularAppEngine.handle(request, context)
-//   return result || new Response('Not found', { status: 404 })
-// }
-
-// /**
-//  * The request handler used by the Angular CLI (dev-server and during build).
-//  */
-// export const reqHandler = createRequestHandler(netlifyAppEngineHandler)
