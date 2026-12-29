@@ -7,7 +7,6 @@ import {
 import express from 'express';
 import { join } from 'node:path';
 
-import compression from 'compression';
 import { environment } from './environments/environment';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -18,10 +17,6 @@ const angularApp = new AngularNodeAppEngine();
 // Cache for SSR responses
 const ssrCache = new Map<string, { body: string; headers: Headers; timestamp: number }>();
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
-
-// Enable Gzip/Brotli compression
-app.use(compression());
-
 
 app.get('/sitemap.xml', async (req, res) => {
   try {
@@ -127,27 +122,3 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
  * Request handler used by the Angular CLI (for dev-server and during build) or Firebase Cloud Functions.
  */
 export const reqHandler = createNodeRequestHandler(app);
-
-// import { AngularAppEngine, createRequestHandler } from '@angular/ssr'
-// import { getContext } from '@netlify/angular-runtime/context.mjs'
-
-// const angularAppEngine = new AngularAppEngine()
-
-// export async function netlifyAppEngineHandler(request: Request): Promise<Response> {
-//   const context = getContext()
-
-//   // Example API endpoints can be defined here.
-//   // Uncomment and define endpoints as necessary.
-//   // const pathname = new URL(request.url).pathname;
-//   // if (pathname === '/api/hello') {
-//   //   return Response.json({ message: 'Hello from the API' });
-//   // }
-
-//   const result = await angularAppEngine.handle(request, context)
-//   return result || new Response('Not found', { status: 404 })
-// }
-
-// /**
-//  * The request handler used by the Angular CLI (dev-server and during build).
-//  */
-// export const reqHandler = createRequestHandler(netlifyAppEngineHandler)
