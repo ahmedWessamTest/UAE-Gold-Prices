@@ -1,6 +1,6 @@
 import { DOCUMENT, isPlatformBrowser, isPlatformServer, NgOptimizedImage } from '@angular/common';
 import { Component, computed, effect, ElementRef, HostListener, inject, OnDestroy, OnInit, PLATFORM_ID, signal, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { Carousel, CarouselPageEvent } from 'primeng/carousel';
 import { Skeleton } from 'primeng/skeleton';
 import { API_END_POINTS } from '../../core/constant/ApiEndPoints';
@@ -21,14 +21,13 @@ interface CarouselItem {
 
 @Component({
   selector: 'app-home',
-  imports: [NgOptimizedImage, HomeAbout, HomeCategories, HomeCalculator, HomeBlogs, Carousel, Skeleton],
+  imports: [NgOptimizedImage, RouterLink, HomeAbout, HomeCategories, HomeCalculator, HomeBlogs, Carousel, Skeleton],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home implements OnInit, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly apiService = inject(ApiService);
-  private readonly router = inject(Router);
   private readonly seoService = inject(SeoService);
   private readonly document = inject(DOCUMENT);
 
@@ -74,14 +73,11 @@ export class Home implements OnInit, OnDestroy {
   // API Data Signals
   homeData = signal<HomeResponse | null>(null);
 
-  // Signal to track selected (clicked) carousel image for background
+  // Signal to track selected (hovered/focused) carousel image for background
   selectedImage = signal<string | null>(null);
   
   // Signal for the previous image (used for crossfade)
   previousImage = signal<string | null>(null);
-  
-  // Signal to track selected blog slug for navigation
-  selectedSlug = signal<string | null>(null);
   
   // Signals to track selected title and small text for hero display
   selectedTitle = signal<string | null>(null);
@@ -92,6 +88,11 @@ export class Home implements OnInit, OnDestroy {
   
   // Flag to control when new image is ready to show
   isNewImageReady = signal(false);
+
+  // Track latest hovered image and timers to avoid race conditions
+  private latestHoverImage: string | null = null;
+  private hoverDelayTimer: ReturnType<typeof setTimeout> | null = null;
+  private clearPreviousImageTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Signals for tracking visible carousel items
   currentPage = signal(0);
@@ -136,7 +137,6 @@ export class Home implements OnInit, OnDestroy {
   // Default hero title and text from first carousel item
   defaultHeroTitle = computed(() => this.carouselItems()[0]?.title ?? 'تحديثات لحظية لأسعار الذهب');
   defaultHeroText = computed(() => this.carouselItems()[0]?.smallText ?? 'احصل على أحدث أسعار الذهب والفضة والمعادن الثمينة مع تحديثات فورية.');
-  defaultHeroSlug = computed(() => this.carouselItems()[0]?.slug ?? null);
 
   // Computed signal for visible range
   visibleRange = computed(() => {
@@ -176,7 +176,16 @@ export class Home implements OnInit, OnDestroy {
     this.seoService.removeJsonLd();
   }
 
-  ngOnDestroy(): void {}
+  ngOnDestroy(): void {
+    if (this.hoverDelayTimer) {
+      clearTimeout(this.hoverDelayTimer);
+      this.hoverDelayTimer = null;
+    }
+    if (this.clearPreviousImageTimer) {
+      clearTimeout(this.clearPreviousImageTimer);
+      this.clearPreviousImageTimer = null;
+    }
+  }
 
   @HostListener('window:resize')
   onResize(): void {
@@ -319,9 +328,29 @@ export class Home implements OnInit, OnDestroy {
     this.currentPage.set(event.page ?? 0);
   }
 
-  // Select image on click
+  // Delay hover preview so quick mouse sweeps don't abruptly switch the background
+  onCardHover(item: CarouselItem): void {
+    if (this.hoverDelayTimer) {
+      clearTimeout(this.hoverDelayTimer);
+    }
+    this.hoverDelayTimer = setTimeout(() => {
+      this.hoverDelayTimer = null;
+      this.selectImage(item);
+    }, 250);
+  }
+
+  onCardLeave(): void {
+    if (this.hoverDelayTimer) {
+      clearTimeout(this.hoverDelayTimer);
+      this.hoverDelayTimer = null;
+    }
+  }
+
+  // Select image on hover or keyboard focus
   selectImage(item: CarouselItem): void {
-    if (this.selectedImage() === item.image) return;
+    if (this.selectedImage() === item.image || this.latestHoverImage === item.image) return;
+
+    this.latestHoverImage = item.image;
     
     // Store current image as previous for crossfade
     const currentImage = this.selectedImage();
@@ -336,35 +365,32 @@ export class Home implements OnInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) {
       const img = new Image();
       img.onload = () => {
+        // Ignore stale loads if user hovered another card
+        if (this.latestHoverImage !== item.image) return;
+
         // Image loaded, now show it
         this.selectedImage.set(item.image);
-        this.selectedSlug.set(item.slug);
         this.selectedTitle.set(item.title);
         this.selectedSmallText.set(item.smallText);
         this.selectionKey.update(k => k + 1);
         this.isNewImageReady.set(true);
         
         // Clear previous image after animation completes
-        setTimeout(() => {
+        if (this.clearPreviousImageTimer) {
+          clearTimeout(this.clearPreviousImageTimer);
+        }
+        this.clearPreviousImageTimer = setTimeout(() => {
           this.previousImage.set(null);
-        }, 800);
+          this.clearPreviousImageTimer = null;
+        }, 1200);
       };
       img.src = item.image;
     } else {
       // SSR fallback
       this.selectedImage.set(item.image);
-      this.selectedSlug.set(item.slug);
       this.selectedTitle.set(item.title);
       this.selectedSmallText.set(item.smallText);
       this.selectionKey.update(k => k + 1);
-    }
-  }
-
-  // Navigate to blog detail page
-  navigateToBlog(): void {
-    const slug = this.selectedSlug() ?? this.defaultHeroSlug();
-    if (slug) {
-      this.router.navigate(['/blog', slug]);
     }
   }
 

@@ -114,7 +114,7 @@
 .hero-bg {
   opacity: 1;
   z-index: 1;
-  transition: opacity 0.8s ease-in-out;
+  transition: opacity 1.2s ease-in-out;
 }
 
 .hero-bg.hidden-bg {
@@ -125,7 +125,7 @@
 .hero-bg-previous {
   z-index: 2;
   opacity: 1;
-  animation: crossfadeOut 0.8s ease-out forwards;
+  animation: crossfadeOut 1.2s ease-out forwards;
 }
 
 /* Selected Background Image - starts hidden, fades in when ready */
@@ -133,7 +133,7 @@
   z-index: 3;
   opacity: 0;
   transform: scale(1.03);
-  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+  transition: opacity 1.2s ease-out, transform 1.2s ease-out;
 }
 
 /* When image is preloaded and ready, show it */
@@ -154,12 +154,12 @@
 
 /* Hero Title Animation */
 .hero-title-animate {
-  animation: slideInFromRight 0.6s ease-out forwards;
+  animation: slideInFromRight 0.8s ease-out forwards;
 }
 
 /* Hero Subtitle Animation */
 .hero-subtitle-animate {
-  animation: slideInFromRight 0.6s ease-out 0.15s forwards;
+  animation: slideInFromRight 0.8s ease-out 0.2s forwards;
   opacity: 0;
 }
 

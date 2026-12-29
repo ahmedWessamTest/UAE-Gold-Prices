@@ -26,45 +26,45 @@
       <!-- Default Background - Always in DOM for LCP discovery -->
       <img
         [src]="defaultHeroImage() || 'images/hero/hero.webp'"
-        alt="hero background"
-        class="hero-bg absolute inset-0 w-full h-full object-center object-cover cursor-pointer"
+        alt=""
+        aria-hidden="true"
+        class="hero-bg absolute inset-0 w-full h-full object-center object-cover"
         [class.hidden-bg]="selectedImage()"
         width="1920"
         height="1080"
         fetchpriority="high"
         loading="eager"
-        (click)="navigateToBlog()"
       />
       <!-- Previous Background (fading out) -->
       @if (previousImage()) {
         <img
           [src]="previousImage()"
-          alt="previous background"
+          alt=""
+          aria-hidden="true"
           class="hero-bg-previous absolute inset-0 w-full h-full object-center object-cover"
-          (click)="navigateToBlog()"
         />
       }
-      <!-- Selected Background (from carousel click) - Fading in -->
+      <!-- Selected Background (from carousel hover/focus) - Fading in -->
       @if (selectedImage()) {
         <img
           [src]="selectedImage()"
-          alt="selected background"
-          class="hero-bg-selected absolute inset-0 w-full h-full object-center object-cover cursor-pointer"
+          alt=""
+          aria-hidden="true"
+          class="hero-bg-selected absolute inset-0 w-full h-full object-center object-cover"
           [class.hero-bg-ready]="isNewImageReady()"
-          (click)="navigateToBlog()"
         />
       }
     </div>
-    <!-- Dark Overlay - Clickable to navigate to blog -->
+    <!-- Dark Overlay -->
     <div
-      class="absolute inset-0 bg-linear-to-t from-black/80 via-black/40 to-transparent z-1 cursor-pointer"
-      (click)="navigateToBlog()"
+      class="absolute inset-0 bg-linear-to-t from-black/80 via-black/40 to-transparent z-1"
+      aria-hidden="true"
     ></div>
     <div
       class="container h-full mx-auto px-5 lg:px-20 relative z-10 flex flex-col justify-center pt-20"
     >
-      <!-- Hero Text Content - Clickable to navigate to blog -->
-      <div class="text-right mb-2 cursor-pointer" (click)="navigateToBlog()">
+      <!-- Hero Text Content -->
+      <div class="text-right mb-2">
         <!-- Skeleton for Title and Text while loading -->
         @if (isLoading()) {
           <div class="hero-skeleton-text">
@@ -117,14 +117,18 @@
             [showIndicators]="false"
             [showNavigators]="false"
             [circular]="true"
-            [autoplayInterval]="3000"
+            [autoplayInterval]="5000"
             (onPage)="onPageChange($event)"
           >
             <ng-template #item let-item>
               <div class="px-2 py-2">
-                <div
-                  class="carousel-card group relative overflow-hidden rounded-xl cursor-pointer transition-all duration-300 h-48 md:h-56 lg:h-64"
-                  (click)="selectImage(item)"
+                <a
+                  [routerLink]="['/blog', item.slug]"
+                  [attr.aria-label]="item.title"
+                  class="carousel-card group block relative overflow-hidden rounded-xl cursor-pointer transition-all duration-300 h-48 md:h-56 lg:h-64 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                  (mouseenter)="onCardHover(item)"
+                  (mouseleave)="onCardLeave()"
+                  (focus)="selectImage(item)"
                 >
                   <!-- Card Image - All carousel images use high priority for fast LCP -->
                   <img
@@ -139,16 +143,17 @@
                   <!-- Gradient Overlay -->
                   <div
                     class="carousel-gradient absolute inset-0 bg-linear-to-t from-black/90 via-black/30 to-transparent"
+                    aria-hidden="true"
                   ></div>
                   <!-- Card Title -->
                   <div class="absolute bottom-0 left-0 right-0 p-4">
-                    <h3
+                    <h2
                       class="text-white text-sm md:text-base font-semibold text-right leading-relaxed"
                     >
                       {{ item.title }}
-                    </h3>
+                    </h2>
                   </div>
-                </div>
+                </a>
               </div>
             </ng-template>
           </p-carousel>
