@@ -43,8 +43,11 @@ export class Pagination {
   /** Optional extra query params to preserve alongside ?page=N */
   queryParams = input<Record<string, string | number | null | undefined>>({});
 
-  /** Maximum number of numbered page buttons in the sliding window */
+  /** Maximum number of numbered page links in the sliding window */
   maxVisiblePages = input<number>(5);
+
+  /** Show first and last page icon links */
+  showFirstLast = input<boolean>(true);
 
   /** Accessible label for the <nav> landmark */
   ariaLabel = input<string>('التنقل بين الصفحات');
