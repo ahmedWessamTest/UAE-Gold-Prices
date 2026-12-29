@@ -1,4 +1,4 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -33,7 +33,7 @@ interface Section {
 @Component({
   selector: 'app-blog-det',
   standalone: true,
-  imports: [CommonModule, SafeHtmlPipe, RouterLink, BreadcrumbModule, HeroSection],
+  imports: [SafeHtmlPipe, RouterLink, BreadcrumbModule, HeroSection],
   templateUrl: './blog-det.html',
   styleUrl: './blog-det.css',
   encapsulation: ViewEncapsulation.None,
