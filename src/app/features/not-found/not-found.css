@@ -21,7 +21,9 @@
 
 .not-found-code {
   font-family: 'Markazi Text', serif;
-  font-size: clamp(5.5rem, 16vw, 9rem);
+  font-size: clamp(4rem, 10vw, 6.5rem);
+  line-height: 1;
+  padding: 0.05em 0.1em;
   background: linear-gradient(135deg, #d0a51a 0%, #9b7708 55%, #00843d 100%);
   -webkit-background-clip: text;
   background-clip: text;

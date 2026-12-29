@@ -50,6 +50,6 @@ nav {
   }
 }
 
-.block.md\:hidden {
+.block.lg\:hidden {
   animation: slideDown 0.2s ease-out;
 }

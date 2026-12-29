@@ -27,7 +27,9 @@ const angularApp = new AngularNodeAppEngine({
 const ssrCache = new Map<string, { body: string; headers: Headers; timestamp: number }>();
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
-
+app.get('/gold-calculator', (req, res) => {
+  res.redirect(301, '/gold-price')
+})
 app.get('/sitemap.xml', async (req, res) => {
   try {
     const response = await fetch(`${environment.apiUrl}sitemap/urls`);
