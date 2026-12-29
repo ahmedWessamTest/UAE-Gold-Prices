@@ -18,7 +18,7 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({
         scrollPositionRestoration: 'enabled',
       }),
-      withViewTransitions(),
+      withViewTransitions({ skipInitialTransition: true }),
       withPreloading(PreloadAllModules)
     ),
     provideClientHydration(
